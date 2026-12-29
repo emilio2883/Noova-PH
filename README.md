@@ -2,7 +2,7 @@
 
 **El sistema operativo para comunidades residenciales.** Plataforma SaaS multi-tenant para administrar propiedad horizontal (PH) en Panamá y Latinoamérica: administración, hub de pagos, facturación, comunidad, seguridad, marketplace y agentes de IA que ejecutan trabajo real. Forma parte de **Noova Group**.
 
-> **Estado**: Fase 0 — constitución, spec 001 aprobada tras la ronda de grill, plan técnico, modelo de datos, contratos y tasks. Aún no hay código de aplicación. Todo vive en `specs/001-noova-ph-foundation/` y la investigación de mercado en `research.md`.
+> **Estado**: **Fase 1 — Fundaciones (T001–T017) implementadas.** App Next.js 16 + TypeScript estricto, Supabase con migraciones `0001`–`0004` (tenancy, RLS, libro mayor, auditoría) y seed demo, dominio de dinero/libro mayor/idempotencia con tests y CI de 4 jobs (docs, quality, integration, e2e). Las historias US1+ (estructura, facturación, pagos) son el siguiente hito.
 
 ## Qué resuelve
 
@@ -12,9 +12,9 @@
 - **Transparentar**: panel para administrador y junta directiva, trazable al libro mayor; auditoría de cada acción de humanos y agentes.
 - **Crecer** (fases posteriores): PQRS, reservas, comunicados, facturación electrónica DGI, seguridad/visitantes, alquileres, marketplace, comercio local y fidelización.
 
-## Stack de referencia (propuesta v1 — ADR pendiente)
+## Stack (ADR-0001 aceptado)
 
-Next.js + TypeScript · Supabase (Postgres, Auth, RLS, Storage, pgvector) · PWA · Flutter (móvil, fase 2) · LiteLLM + Huawei Cloud MaaS (DeepSeek-V3.2, GLM-5, Qwen3-VL) · WhatsApp Cloud API · PSP local (Yappy/ACH/tarjetas) · PAC para facturación electrónica DGI.
+Next.js 16 + TypeScript · Supabase (Postgres, Auth, RLS, Storage, pgvector) · PWA · Tailwind CSS 4 · Flutter (móvil, fase 2) · LiteLLM + Huawei Cloud MaaS (DeepSeek-V3.2, GLM-5, Qwen3-VL) · WhatsApp Cloud API · PSP local (Yappy/ACH/tarjetas) · PAC para facturación electrónica DGI.
 
 > Stripe **no** opera en Panamá (verificado 2026-12-28). Ver `specs/001-noova-ph-foundation/research.md` §6.
 
@@ -25,18 +25,28 @@ Next.js + TypeScript · Supabase (Postgres, Auth, RLS, Storage, pgvector) · PWA
   memory/constitution.md        # constitución de Noova PH (fuente de verdad)
 specs/001-noova-ph-foundation/
   spec.md                       # qué y por qué (historias, FR, criterios de éxito)
+  plan.md · data-model.md · contracts/ · tasks.md · quickstart.md
   research.md                   # benchmark competitivo y contexto Panamá
   evidence/rea/                 # evidencia de inspección REA (Munily)
-docs/
-  product-vision.md             # visión de 12 módulos y 3 fases (documento de entrada)
-  WORKFLOW.md                   # flujo trunk-based, gates y canales
-  adr/                          # decisiones de arquitectura
-  design/                       # artefactos de diseño (HTML)
-  inputs/                       # documento de entrada original
-assets/brand/                   # logo
-.github/                        # CI, PR template, dependabot
-AGENTS.md                       # contrato de contexto para agentes de código
-CONTRIBUTING.md                 # ramas, commits, PR, riesgo y gates
+src/
+  app/                          # App Router: (auth), (admin), (resident)
+  modules/ledger/ · audit/      # dominio puro (doble entrada, bitácora)
+  lib/                          # money, idempotency, logger, supabase, utils
+  components/ui/                # primitivas de UI con tokens Noova
+  proxy.ts                      # sesión Supabase + protección de rutas
+supabase/
+  config.toml
+  migrations/0001_tenancy.sql · 0002_rls.sql · 0003_ledger.sql · 0004_audit.sql
+  seed.sql                      # PH Costa del Saber (2 torres, 12 unidades, cargos y pago)
+tests/
+  unit/                         # money, idempotency, ledger, audit (Vitest)
+  integration/rls.test.ts       # RLS + libro mayor + auditoría contra Supabase local
+  e2e/smoke.spec.ts             # Playwright
+scripts/
+  check-docs.mjs · seed-demo.ts · run-evals.ts
+docs/                           # producto, workflow, ADR, diseño, inputs
+.github/                        # CI (4 jobs), security audit, PR template, dependabot
+AGENTS.md · CONTRIBUTING.md
 ```
 
 ## Cómo se trabaja
@@ -49,15 +59,30 @@ CONTRIBUTING.md                 # ramas, commits, PR, riesgo y gates
 ## Comandos
 
 ```bash
-# spec-kit (instalado: specify 1.4.2)
-specify check
-specify integration status
+npm install
 
-# verificación de documentos (la que corre CI hoy)
+# App
+npm run dev            # http://localhost:3000
+npm run build
+npm run lint
+npm run typecheck
+
+# Tests
+npm test               # unitarios + cobertura (money, idempotencia, ledger, auditoría)
+npm run test:e2e       # Playwright (levanta la app en :3100)
+
+# Base de datos local (requiere Docker + Supabase CLI)
+npm run db:start
+npm run db:reset       # aplica migraciones 0001–0004 + seed
+npm run db:seed        # o aplica supabase/seed.sql contra DATABASE_URL
+npm run test:integration   # RLS + libro mayor + auditoría (RUN_INTEGRATION=1)
+
+# Docs / spec-kit
 node scripts/check-docs.mjs
+specify check
 ```
 
-Cuando exista la app: `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:e2e`.
+> Sin Docker local, los tests de integración se ejecutan en el job `integration` de GitHub Actions (Supabase CLI + Docker del runner).
 
 ## Documentos clave
 
