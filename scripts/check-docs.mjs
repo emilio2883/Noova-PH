@@ -27,6 +27,13 @@ const required = [
   '.specify/memory/constitution.md',
   'specs/001-noova-ph-foundation/spec.md',
   'specs/001-noova-ph-foundation/research.md',
+  'specs/001-noova-ph-foundation/plan.md',
+  'specs/001-noova-ph-foundation/data-model.md',
+  'specs/001-noova-ph-foundation/tasks.md',
+  'specs/001-noova-ph-foundation/quickstart.md',
+  'specs/001-noova-ph-foundation/contracts/http-api.md',
+  'specs/001-noova-ph-foundation/contracts/webhooks-and-agents.md',
+  'docs/adr/0001-stack-y-pagos.md',
   'README.md',
   'AGENTS.md',
   'CONTRIBUTING.md',
@@ -51,11 +58,16 @@ mustContain('specs/001-noova-ph-foundation/spec.md', [
 ]);
 mustContain('specs/001-noova-ph-foundation/research.md', ['Ley 284', 'Stripe', 'REA']);
 
-// La spec no puede conservar placeholders del template de spec-kit.
+// La spec no puede conservar placeholders del template ni preguntas sin resolver.
 const spec = readFileSync(join(root, 'specs/001-noova-ph-foundation/spec.md'), 'utf8');
-for (const placeholder of ['[FEATURE NAME]', '[Brief Title]', '[Describe this user journey']) {
+for (const placeholder of ['[FEATURE NAME]', '[Brief Title]', '[Describe this user journey', 'NEEDS CLARIFICATION']) {
   if (spec.includes(placeholder)) errors.push(`spec.md conserva placeholder: ${placeholder}`);
 }
+
+// El plan debe declarar gates de constitución y estructura.
+mustContain('specs/001-noova-ph-foundation/plan.md', ['## Constitution Check', '## Project Structure', '## Fases de implementación']);
+mustContain('specs/001-noova-ph-foundation/tasks.md', ['## Phase 1', 'T001', 'T068']);
+mustContain('specs/001-noova-ph-foundation/data-model.md', ['ledger_entries', 'community_id', 'RLS']);
 
 // La carpeta de la feature debe coincidir con la rama declarada en la spec.
 const branchMatch = spec.match(/\*\*Feature Branch\*\*: `([^`]+)`/);

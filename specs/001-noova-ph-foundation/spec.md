@@ -4,11 +4,24 @@
 
 **Created**: 2026-12-28
 
-**Status**: Draft — pendiente de la ronda de decisiones (grill)
+**Status**: Aprobada (ronda 1 de grill, 2026-12-28)
 
 **Input**: `docs/inputs/Noova-PH-Input.docx` (visión de 12 módulos y 3 fases) + benchmark competitivo en `research.md`.
 
-**Alcance de esta spec**: la Fase 1 del documento de entrada, priorizada como un MVP vendible para una propiedad horizontal (PH) en Panamá. Las funcionalidades de Fase 2 y 3 del documento quedan especificadas al final como historias P3 para no perderlas, pero **no bloquean** el lanzamiento.
+**Alcance de esta spec**: el núcleo de la Fase 1 para una **administradora pequeña (5–50 PH) en Ciudad de Panamá**, con una PH de la red como piloto. Marketplace, reseñas, puntos, alquileres y comercio local pasan a Fase 2 (spec separada). El resto de la visión vive en `docs/product-vision.md`.
+
+## Decisiones aprobadas (grill, 2026-12-28)
+
+| # | Decisión | Elección |
+|---|---|---|
+| D1 | Cliente ideal y piloto | Administradora pequeña (5–50 PH) en Ciudad de Panamá + una PH de la red como design partner |
+| D2 | Alcance del MVP | Núcleo primero: admin, cuotas, pagos, PWA/WhatsApp, copiloto IA, PQRS y reservas. Marketplace, reseñas y puntos → Fase 2 |
+| D3 | Pagos | PSP local: Yappy + ACH + tarjetas (PagueloFácil/Tilopay) detrás de una capa `PaymentProvider`; comisión del PSP visible al pagador y configurable por la PH (absorber o trasladar) |
+| D4 | Stack y hosting | Next.js (App Router) + TypeScript; Supabase (Postgres/RLS/Auth/Storage/pgvector); PWA; Flutter en Fase 2; IA vía LiteLLM con Huawei MaaS primario y fallback; Vercel + Supabase Cloud |
+| D5 | Precio | Por unidad/mes con tiers públicos: Free $0 · Pro ~$1.20 · Volumen para administradoras, + bolsa de créditos IA incluida y consumo medido |
+| D6 | Política de IA | Gateway multi-proveedor: Huawei Cloud MaaS (DeepSeek-V3.2, GLM-5, Qwen3-VL) como primario y fallback configurable; bolsa de créditos IA en el plan; sin costo sorpresa |
+| D7 | Facturación electrónica | P2 dentro de Fase 1 (después del núcleo); el piloto puede operar con recibos internos hasta estar obligado a PAC |
+| D8 | Legal | Revisión de abogado panameño antes del piloto para mora, fondo, asambleas y datos personales; presupuesto separado a aprobar |
 
 ---
 
@@ -190,7 +203,9 @@ Como administrador, quiero emitir la factura electrónica de la cuota de manteni
 
 ---
 
-### User Story 11 - Marketplace comunitario con reputación (Priority: P3 — Fase 2/3)
+### User Story 11 - Marketplace comunitario con reputación (Priority: P3 — Fase 2, fuera del MVP)
+
+> **Decisión D2**: no se construye en Fase 1. Se conserva aquí como contrato de producto para la spec de Fase 2.
 
 Como residente, quiero contratar proveedores recomendados de la comunidad y calificarlos; como proveedor, quiero publicar mis servicios y construir reputación.
 
@@ -206,7 +221,9 @@ Como residente, quiero contratar proveedores recomendados de la comunidad y cali
 
 ---
 
-### User Story 12 - Wallet de puntos por pago (Priority: P3 — Fase 2/3)
+### User Story 12 - Wallet de puntos por pago (Priority: P3 — Fase 2, fuera del MVP)
+
+> **Decisión D2**: no se construye en Fase 1. Se conserva aquí como contrato de producto para la spec de Fase 2.
 
 Como residente, quiero acumular puntos por pagar puntual y canjearlos en comercios o beneficios de la comunidad.
 
@@ -279,7 +296,10 @@ Como residente, quiero acumular puntos por pagar puntual y canjearlos en comerci
 **Pagos y conciliación**
 
 - **FR-025**: El sistema debe generar enlaces de pago por unidad/cargo y códigos QR compatibles con los métodos habilitados.
-- **FR-026**: El sistema debe integrar al menos un PSP panameño para tarjetas y Yappy, y registrar si el método es Yappy, ACH, tarjeta u otro.
+- **FR-026**: El sistema debe integrar Yappy, ACH y tarjetas mediante un PSP local autorizado, detrás de una interfaz `PaymentProvider` que permita cambiar de proveedor sin tocar el dominio; cada pago registra método, referencia, comisión y monto neto.
+- **FR-060**: El sistema debe gestionar planes SaaS por unidad/mes (Free, Pro, Volumen), prueba gratuita, medición de unidades activas y estado de suscripción; el plan define las funciones habilitadas.
+- **FR-061**: El sistema debe administrar una bolsa de créditos de IA por plan, medir el consumo por operación/agente y pausar o degradar el asistente cuando se agota, avisando al administrador.
+- **FR-062**: El checkout debe mostrar la comisión del PSP cuando la PH decida trasladarla al pagador, y la PH debe poder configurar si la absorbe o la traslada.
 - **FR-027**: El sistema debe procesar webhooks de pago con verificación de firma e idempotencia; un evento duplicado no puede duplicar el pago.
 - **FR-028**: El sistema debe registrar cada intento de pago (exitoso, fallido, abandonado) con su referencia del PSP.
 - **FR-029**: El sistema debe conciliar automáticamente los pagos del PSP contra los cargos y marcar coincidencias y diferencias.
@@ -326,7 +346,7 @@ Como residente, quiero acumular puntos por pagar puntual y canjearlos en comerci
 - **FR-055**: El sistema debe manejar notas de crédito y anulaciones con el mismo trazabilidad del PAC.
 - **FR-056**: El sistema debe permitir operar sin factura electrónica (recibos internos) para PH que aún no estén obligadas o configuradas.
 
-**Marketplace y puntos (P3)**
+**Marketplace y puntos (Fase 2 — fuera del MVP; contrato para la próxima spec)**
 
 - **FR-057**: El sistema debe permitir publicar servicios con categorías, fotos, precio y estado de moderación; reseñas de 1 a 5 con comentario y ranking por categoría.
 - **FR-058**: El sistema debe registrar puntos por pago confirmado (1 USD = 1 punto) con bonos configurables por puntualidad/recurrencia, en un libro mayor de puntos separado.
@@ -373,7 +393,7 @@ Como residente, quiero acumular puntos por pagar puntual y canjearlos en comerci
 - **SC-009**: ≥ 90 % de los gastos enviados por foto se capturan sin re-digitación (proveedor, fecha, monto, impuesto) en el set de evaluación.
 - **SC-010**: La PWA obtiene ≥ 90 en Lighthouse Performance en móvil y cumple WCAG 2.2 AA en login, estado de cuenta, pago y PQRS.
 - **SC-011**: El 100 % de las acciones de escritura de agentes tiene aprobación (cuando aplica) y asiento en `audit_log`; el tiempo medio de resolución de un ticket baja ≥ 30 % en el piloto.
-- **SC-012**: 3 PH piloto en Ciudad de Panamá operan un mes completo con la plataforma; ≥ 70 % de unidades activas y NPS ≥ 40 al cierre del piloto.
+- **SC-012**: La administradora design partner (5–50 PH) opera **1 PH piloto** completa durante un mes con ≥ 70 % de unidades activas y NPS ≥ 40; al menos 2 PH adicionales de su cartera quedan en onboarding al cierre del piloto.
 
 ---
 
@@ -389,6 +409,7 @@ Como residente, quiero acumular puntos por pagar puntual y canjearlos en comerci
 
 ## Out of Scope (Fase 1)
 
+- Marketplace comunitario con reseñas y reputación; wallet de puntos y fidelización; comercio local y cupones → **Fase 2** (decisión D2).
 - Gestión de alquileres con publicación de inmuebles, contratos y remesas a propietarios (Fase 2 del documento de entrada).
 - Promociones, cupones y comercio local; integración con comercios afiliados (Fase 2/3).
 - Control de acceso con QR de visitantes, botón de pánico, rondas GPS y «Vecinos Vigilantes» (Fase 2).
@@ -398,11 +419,11 @@ Como residente, quiero acumular puntos por pagar puntual y canjearlos en comerci
 - Marketplace transaccional con pagos y comisiones (Fase 3).
 - Facturación electrónica multi-país; solo Panamá (SFEP).
 
-## Dependencies & Open Decisions
+## Dependencies & Resolved Decisions
 
-- **PSP panameño**: contrato y sandbox de Yappy Comercial / ACH / tarjetas. Sin esto no se puede cumplir US3.
+- **PSP panameño**: contrato y sandbox de Yappy Comercial, ACH y tarjetas (PagueloFácil o Tilopay como candidatos). Sin esto no se puede cumplir US3. La comisión se muestra en el checkout (D3).
 - **WhatsApp Business API**: número verificado, plantillas aprobadas y cuenta de Meta. Sin esto, el asistente queda relegado a PWA.
-- **PAC**: contrato con un proveedor autorizado (The Factory HKA, Alanube, GuruSoft, Edicom, GoSocket, etc.) para US10.
-- **Proveedor de modelos**: cuota y latencia de Huawei Cloud MaaS en la región disponible; gateway LiteLLM.
-- **Legal**: validación con abogado panameño de las reglas de mora, fondo, convocatorias, quórum y tratamiento de datos.
-- **Decisiones abiertas (ronda de grill)**: [NEEDS CLARIFICATION: ICP y PH piloto] · [NEEDS CLARIFICATION: alcance del MVP — marketplace/puntos dentro o fuera] · [NEEDS CLARIFICATION: PSP y Stripe] · [NEEDS CLARIFICATION: stack definitivo y hosting] · [NEEDS CLARIFICATION: modelo de precios] · [NEEDS CLARIFICATION: facturación electrónica en Fase 1 o Fase 2].
+- **PAC**: contrato con un proveedor autorizado (The Factory HKA, Alanube, GuruSoft, Edicom, GoSocket, etc.) para US10; se activa en P2 (D7).
+- **Proveedor de modelos**: cuota y latencia de Huawei Cloud MaaS en la región disponible; gateway LiteLLM con fallback (D6).
+- **Legal**: revisión con abogado panameño antes del piloto (D8).
+- **Decisiones resueltas (grill 2026-12-28)**: D1–D8 en la tabla del encabezado. No quedan preguntas bloqueantes para el plan técnico.
