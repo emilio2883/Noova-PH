@@ -70,6 +70,7 @@ Cuando exista la app: `npm run lint`, `npm run typecheck`, `npm test`, `npm run 
 - [Research — benchmark competitivo y contexto Panamá](specs/001-noova-ph-foundation/research.md)
 - [ADR-0001 — Stack, pagos locales y gateway de IA](docs/adr/0001-stack-y-pagos.md)
 - [Benchmark, agentes y blueprint visual (HTML)](docs/design/noova-ph-estrategia-v1.html)
+- [Prototipo interactivo: panel admin, PWA y WhatsApp (HTML)](docs/design/noova-ph-prototype-v1.html)
 - [Visión de producto (12 módulos)](docs/product-vision.md)
 - [Flujo de trabajo](docs/WORKFLOW.md)
 - [Contributing](CONTRIBUTING.md)

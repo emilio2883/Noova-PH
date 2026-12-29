@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noova PH — Prototipo de producto (v1)</title>
+<meta name="description" content="Prototipo interactivo del panel administrador, la PWA del residente y el asistente Noa por WhatsApp.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#04131f; --bg2:#071c2c; --panel:#0b2538; --panel2:#0e2a40; --panel3:#12324a;
+    --line:rgba(160,200,225,.13); --line2:rgba(170,215,240,.26);
+    --ink:#E9F2F8; --muted:#9AB2C4; --faint:#7A95A8;
+    --cyan:#35C7EE; --mint:#3DDC97; --amber:#F6C453; --coral:#FF6B6B;
+    --serif:"Fraunces",Georgia,serif; --sans:"Manrope",-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  html{color-scheme:dark; scrollbar-color:#1d3b50 #04131f; scrollbar-width:thin}
+  body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); -webkit-font-smoothing:antialiased}
+  button{font-family:inherit}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-track{background:var(--bg)}
+  ::-webkit-scrollbar-thumb{background:#1d3b50;border-radius:6px}
+  .page-head{max-width:1240px;margin:0 auto;padding:38px 28px 20px;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap}
+  .page-head .kicker{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan);margin-bottom:10px}
+  .page-head h1{font-family:var(--serif);font-weight:500;font-size:clamp(28px,4vw,44px);letter-spacing:-.015em;line-height:1.05;margin:0 0 8px}
+  .page-head p{margin:0;color:var(--muted);font-size:14px;max-width:720px;line-height:1.55}
+  .demo-tag{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--amber);border:1px solid rgba(246,196,83,.35);padding:7px 10px;border-radius:3px;white-space:nowrap}
+  .tabs{max-width:1240px;margin:0 auto;padding:0 28px;display:flex;gap:8px;flex-wrap:wrap}
+  .tab{appearance:none;background:transparent;color:var(--muted);border:1px solid var(--line2);padding:10px 16px;border-radius:99px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:all .15s}
+  .tab:hover{color:var(--ink);border-color:var(--cyan)}
+  .tab.active{background:var(--cyan);color:#05202f;border-color:var(--cyan)}
+  .tab .n{font-family:var(--mono);font-size:10px;opacity:.7}
+  .stage{max-width:1240px;margin:22px auto 0;padding:0 28px 30px}
+  .surface{display:none}
+  .surface.active{display:block}
+  .frame-note{font-size:12px;color:var(--faint);margin:0 0 14px;line-height:1.55}
+  .frame-note b{color:var(--muted);font-weight:600}
+
+  /* ---------- ADMIN APP ---------- */
+  .app-wrap{overflow-x:auto;border:1px solid var(--line2);border-radius:8px;background:#061a2a;box-shadow:0 24px 70px rgba(0,0,0,.35)}
+  .app{display:grid;grid-template-columns:236px 1fr;min-width:1100px;font-size:13px}
+  .side{background:#051624;border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;min-height:760px}
+  .side-brand{font-family:var(--serif);font-size:21px;font-weight:600;letter-spacing:-.01em;padding:2px 8px 0}
+  .side-brand span{color:var(--cyan)}
+  .side-brand small{font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--muted);margin-left:4px;font-weight:400}
+  .ph-name{margin:18px 4px 14px;padding:11px 12px;border:1px solid var(--line);border-radius:5px;background:rgba(255,255,255,.02)}
+  .ph-name strong{display:block;font-size:12.5px;font-weight:700;color:var(--ink);line-height:1.3}
+  .ph-name span{font-size:11px;color:var(--faint);display:block;margin-top:3px;white-space:nowrap}
+  .side nav{display:flex;flex-direction:column;gap:2px}
+  .side nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:4px;color:var(--muted);font-size:12.5px;font-weight:500;text-decoration:none}
+  .side nav a:hover{background:rgba(255,255,255,.04);color:var(--ink)}
+  .side nav a.on{background:rgba(53,199,238,.11);color:var(--ink);box-shadow:inset 2px 0 0 var(--cyan)}
+  .side nav .ic{width:15px;height:15px;display:inline-flex;align-items:center;justify-content:center;color:currentColor;opacity:.8}
+  .side nav .ic svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .side .side-foot{margin-top:auto;padding:12px 6px 0;border-top:1px solid var(--line)}
+  .side .side-foot .who{font-size:12px;font-weight:600;color:var(--ink)}
+  .side .side-foot .role{font-size:10.5px;color:var(--faint);margin-top:2px}
+  .main{padding:20px 22px 24px;background:linear-gradient(180deg,#071d2e,#061a2a)}
+  .app-top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px}
+  .app-top h2{font-size:19px;font-weight:700;letter-spacing:-.01em;margin:0}
+  .app-top .sub{font-size:12px;color:var(--faint);margin-top:3px}
+  .top-actions{display:flex;align-items:center;gap:8px}
+  .pill{font-family:var(--mono);font-size:9.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--mint);border:1px solid rgba(61,220,151,.3);padding:6px 8px;border-radius:3px}
+  .btn{appearance:none;border:1px solid var(--line2);background:transparent;color:var(--muted);font-size:11.5px;font-weight:600;padding:7px 11px;border-radius:4px;cursor:pointer}
+  .btn:hover{color:var(--ink);border-color:var(--cyan)}
+  .btn.primary{background:var(--cyan);border-color:var(--cyan);color:#05202f}
+  .btn.primary:hover{filter:brightness(1.08)}
+  .btn.danger{color:var(--coral);border-color:rgba(255,107,107,.4)}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+  .kpi{border:1px solid var(--line);border-radius:6px;background:rgba(255,255,255,.018);padding:14px 15px}
+  .kpi .lab{font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+  .kpi .val{font-size:27px;font-weight:700;letter-spacing:-.02em;margin:7px 0 5px;font-variant-numeric:tabular-nums}
+  .kpi .val small{font-size:14px;color:var(--muted);font-weight:600;margin-left:2px}
+  .kpi .delta{font-size:11.5px;color:var(--faint)}
+  .kpi .delta.up{color:var(--mint)} .kpi .delta.warn{color:var(--amber)}
+  .cols{display:grid;grid-template-columns:1.25fr .95fr;gap:12px;margin-bottom:12px}
+  .card{border:1px solid var(--line);border-radius:6px;background:rgba(255,255,255,.018);padding:16px 17px}
+  .card h3{margin:0;font-size:13px;font-weight:700;letter-spacing:.01em}
+  .card .card-sub{font-size:11.5px;color:var(--faint);margin:3px 0 0}
+  .chart-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:6px}
+  .chart-legend{display:flex;gap:12px;font-size:10.5px;color:var(--muted);margin-top:8px}
+  .chart-legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;vertical-align:middle}
+  .bars{display:flex;align-items:flex-end;gap:10px;height:150px;padding-top:10px}
+  .bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;height:100%}
+  .bar .col{width:100%;max-width:34px;border-radius:3px 3px 0 0;background:rgba(53,199,238,.22);border-top:2px solid rgba(53,199,238,.55);transition:height .4s ease}
+  .bar.now .col{background:rgba(53,199,238,.45);border-top-color:var(--cyan)}
+  .bar .v{font-family:var(--mono);font-size:10px;color:var(--faint)}
+  .bar.now .v{color:var(--cyan)}
+  .bar .m{font-family:var(--mono);font-size:9.5px;color:var(--faint);letter-spacing:.05em;text-transform:uppercase}
+  .approval{border:1px solid rgba(246,196,83,.32);background:rgba(246,196,83,.05);border-radius:5px;padding:13px 14px;margin-top:12px}
+  .approval .eyebrow{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--amber);display:flex;justify-content:space-between;gap:8px}
+  .approval h4{margin:8px 0 2px;font-size:13.5px;font-weight:700}
+  .approval .meta{font-size:11.5px;color:var(--muted);line-height:1.5}
+  .approval .amt{font-size:20px;font-weight:700;letter-spacing:-.01em;margin:6px 0 10px;font-variant-numeric:tabular-nums}
+  .approval .actions{display:flex;gap:8px;flex-wrap:wrap}
+  .approval.done{border-color:rgba(61,220,151,.35);background:rgba(61,220,151,.06)}
+  .approval.done .eyebrow{color:var(--mint)}
+  .approval .ok{font-size:12px;color:var(--mint);margin-top:6px;line-height:1.5}
+  .empty-feed{font-size:11px;color:var(--faint);padding:8px 0 2px}
+  table.tbl{width:100%;border-collapse:collapse;margin-top:10px;font-size:12px}
+  table.tbl th{text-align:left;font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);font-weight:500;padding:0 8px 7px 0;border-bottom:1px solid var(--line)}
+  table.tbl td{padding:9px 8px 9px 0;border-bottom:1px solid var(--line);color:#C9DCE8;vertical-align:middle}
+  table.tbl tr:last-child td{border-bottom:0}
+  table.tbl .unit{color:var(--ink);font-weight:700}
+  table.tbl .name{display:block;font-size:10.5px;color:var(--faint);font-weight:400;margin-top:1px}
+  table.tbl .amt{font-variant-numeric:tabular-nums;font-weight:600}
+  table.tbl .days{font-variant-numeric:tabular-nums;color:var(--amber)}
+  table.tbl .btn{padding:6px 10px;font-size:11px;white-space:nowrap}
+  table.tbl .sent{font-size:10.5px;color:var(--mint)}
+  .feed{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:11px}
+  .feed li{display:grid;grid-template-columns:66px 1fr;gap:10px;font-size:11.5px;line-height:1.5;color:#B9CDDB}
+  .feed .ag{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--cyan);padding-top:1px}
+  .feed .ag.cobro{color:var(--amber)} .feed .ag.conta{color:var(--mint)} .feed .ag.noa{color:var(--cyan)} .feed .ag.sys{color:var(--faint)}
+  .feed time{display:block;font-family:var(--mono);font-size:9px;color:var(--faint);margin-top:3px;letter-spacing:.04em}
+  .admin-foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:11px;color:var(--faint);padding:12px 2px 0}
+
+  /* ---------- PHONE (PWA + WHATSAPP) ---------- */
+  .phone-stage{display:flex;justify-content:center;padding:8px 0 10px}
+  .phone{width:392px;max-width:100%;border-radius:38px;border:1px solid rgba(170,215,240,.3);background:#04121e;box-shadow:0 30px 80px rgba(0,0,0,.5);padding:10px;position:relative}
+  .phone-screen{border-radius:29px;overflow:hidden;background:#071c2c;position:relative;min-height:790px;display:flex;flex-direction:column}
+  .statusbar{display:flex;justify-content:space-between;align-items:center;padding:12px 18px 6px;font-family:var(--mono);font-size:10px;color:#C7DCE9;letter-spacing:.04em}
+  .statusbar .dots{display:flex;gap:4px;align-items:center}
+  .statusbar .dots i{display:inline-block;width:12px;height:7px;border:1px solid rgba(200,225,240,.5);border-radius:1px;position:relative}
+  .statusbar .dots i:after{content:"";position:absolute;inset:1px;right:4px;background:#C7DCE9;border-radius:1px}
+  .pwa-head{padding:8px 18px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .pwa-head .hi{font-size:12px;color:var(--muted)}
+  .pwa-head h2{margin:2px 0 0;font-size:20px;font-weight:700;letter-spacing:-.01em}
+  .pwa-head .unit{font-size:11px;color:var(--faint);margin-top:3px}
+  .avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(160deg,#1d4b6b,#0e2a40);border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--cyan);font-size:15px}
+  .pwa-body{padding:0 16px 18px;display:flex;flex-direction:column;gap:12px;flex:1}
+  .balance{border-radius:14px;background:linear-gradient(160deg,#0f3350,#0b2538);border:1px solid var(--line2);padding:16px 16px 15px;position:relative;overflow:hidden}
+  .balance:after{content:"";position:absolute;right:-40px;top:-50px;width:170px;height:170px;border-radius:50%;border:1px solid rgba(53,199,238,.18)}
+  .balance .lab{font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+  .balance .amount{font-size:34px;font-weight:800;letter-spacing:-.025em;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+  .balance .due{font-size:11.5px;color:#B9CDDB}
+  .balance .due b{color:var(--amber);font-weight:600}
+  .balance .cta{margin-top:14px;display:flex;gap:8px}
+  .btn-lg{appearance:none;flex:1;border:0;border-radius:10px;padding:13px 14px;font-size:13.5px;font-weight:700;min-height:46px;cursor:pointer}
+  .btn-lg.primary{background:var(--cyan);color:#03202e}
+  .btn-lg.primary:hover{filter:brightness(1.08)}
+  .btn-lg.ghost{background:transparent;border:1px solid var(--line2);color:var(--ink);flex:0 0 auto;padding-left:16px;padding-right:16px}
+  .quick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .quick button{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.018);border-radius:11px;padding:12px 12px 11px;text-align:left;color:var(--ink);font-size:12px;font-weight:600;min-height:64px;cursor:pointer;line-height:1.35}
+  .quick button:hover{border-color:var(--cyan)}
+  .quick button small{display:block;font-weight:400;font-size:10.5px;color:var(--faint);margin-top:3px}
+  .mini-card{border:1px solid var(--line);background:rgba(255,255,255,.018);border-radius:12px;padding:13px 14px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+  .mini-card .t{font-size:12.5px;font-weight:600}
+  .mini-card .s{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.4}
+  .chip{font-family:var(--mono);font-size:9px;letter-spacing:.06em;text-transform:uppercase;padding:4px 7px;border-radius:99px;border:1px solid rgba(61,220,151,.35);color:var(--mint);white-space:nowrap}
+  .noa-card{border:1px solid rgba(53,199,238,.28);background:rgba(53,199,238,.06);border-radius:12px;padding:13px 14px;display:flex;gap:11px;align-items:center}
+  .noa-orb{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#9be6fa,#35C7EE 55%,#0d5780);flex:0 0 auto}
+  .noa-card .t{font-size:12.5px;font-weight:700}
+  .noa-card .s{font-size:10.5px;color:var(--muted);margin-top:2px;line-height:1.4}
+  .pwa-tabbar{display:flex;border-top:1px solid var(--line);padding:9px 12px 12px;background:#051624;gap:4px}
+  .pwa-tabbar a{flex:1;text-align:center;font-size:9.5px;color:var(--faint);text-decoration:none;padding:4px 0}
+  .pwa-tabbar a.on{color:var(--cyan);font-weight:700}
+  .pwa-tabbar a span{display:block;font-size:15px;line-height:1.2;margin-bottom:1px}
+
+  /* payment sheet */
+  .sheet{position:absolute;inset:0;background:rgba(2,10,17,.72);display:none;align-items:flex-end;justify-content:center;z-index:5}
+  .sheet.open{display:flex}
+  .sheet-inner{width:100%;background:#0b2538;border-top:1px solid var(--line2);border-radius:22px 22px 29px 29px;padding:18px 18px 22px;animation:up .22s ease}
+  @keyframes up{from{transform:translateY(24px);opacity:.4}to{transform:none;opacity:1}}
+  .sheet h3{margin:0 0 3px;font-size:17px;font-weight:800}
+  .sheet .sub{font-size:11.5px;color:var(--muted);margin-bottom:14px}
+  .method{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin-bottom:8px;cursor:pointer}
+  .method.sel{border-color:var(--cyan);background:rgba(53,199,238,.07)}
+  .method .mn{font-size:12.5px;font-weight:700}
+  .method .ms{font-size:10.5px;color:var(--faint);margin-top:2px}
+  .method .mf{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right}
+  .method.sel .mf{color:var(--cyan)}
+  .sheet .total{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0 12px;border-top:1px solid var(--line);margin-top:10px;font-size:12px;color:var(--muted)}
+  .sheet .total b{font-size:19px;color:var(--ink);font-variant-numeric:tabular-nums}
+  .success{display:none;text-align:center;padding:22px 10px 14px}
+  .success.show{display:block}
+  .success .circle{width:58px;height:58px;border-radius:50%;background:rgba(61,220,151,.14);border:1px solid rgba(61,220,151,.45);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;color:var(--mint);font-size:24px}
+  .success h3{font-size:19px;margin:0 0 6px}
+  .success p{font-size:12px;color:var(--muted);margin:0 0 16px;line-height:1.55}
+
+  /* WhatsApp */
+  .wa{background:#0b141a;flex:1;display:flex;flex-direction:column;border-radius:29px;overflow:hidden}
+  .wa-head{display:flex;align-items:center;gap:10px;padding:8px 12px 9px;background:#1f2c34;border-bottom:1px solid rgba(255,255,255,.05)}
+  .wa-head .back{color:#aebac1;font-size:16px;line-height:1}
+  .wa-av{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#9be6fa,#35C7EE 55%,#0d5780);display:flex;align-items:center;justify-content:center;font-weight:800;color:#04202e;font-size:14px}
+  .wa-head .who{font-size:13px;font-weight:700;color:#e9edef}
+  .wa-head .st{font-size:10.5px;color:#aebac1;margin-top:1px}
+  .wa-body{flex:1;padding:12px 10px 8px;display:flex;flex-direction:column;gap:7px;background:
+    radial-gradient(circle at 20% 20%,rgba(53,199,238,.035),transparent 45%),
+    radial-gradient(circle at 85% 70%,rgba(61,220,151,.03),transparent 40%),#0b141a;overflow-y:auto;max-height:600px}
+  .day{align-self:center;font-size:9.5px;color:#8696a0;background:#182229;padding:3px 9px;border-radius:5px;margin-bottom:2px}
+  .msg{max-width:82%;padding:8px 10px 7px;border-radius:9px;font-size:12px;line-height:1.5;position:relative;color:#e9edef}
+  .msg.in{align-self:flex-start;background:#202c33;border-top-left-radius:3px}
+  .msg.out{align-self:flex-end;background:#005c4b;border-top-right-radius:3px}
+  .msg .time{display:block;text-align:right;font-size:9px;color:rgba(233,237,239,.55);margin-top:3px;font-family:var(--mono)}
+  .msg b{font-weight:700}
+  .msg .tag{display:inline-block;font-family:var(--mono);font-size:8.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--mint);border:1px solid rgba(61,220,151,.35);padding:2px 5px;border-radius:3px;margin-bottom:5px}
+  .paylink{margin-top:7px;border:1px solid rgba(255,255,255,.1);border-radius:6px;background:rgba(0,0,0,.18);padding:8px 9px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .paylink .pt{font-size:11.5px;font-weight:700;color:#e9edef}
+  .paylink .ps{font-size:9.5px;color:#aebac1;margin-top:2px}
+  .paylink .go{font-size:10.5px;font-weight:700;color:#35C7EE;border:1px solid rgba(53,199,238,.4);border-radius:5px;padding:5px 8px;white-space:nowrap}
+  .wa-chips{display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px 10px;background:#0b141a}
+  .wa-chips span{font-size:10.5px;color:#35C7EE;border:1px solid rgba(53,199,238,.35);border-radius:99px;padding:6px 10px}
+  .wa-input{display:flex;gap:8px;align-items:center;padding:0 10px 12px;background:#0b141a}
+  .wa-input .box{flex:1;background:#1f2c34;border-radius:99px;padding:10px 14px;font-size:11px;color:#8696a0}
+  .wa-input .send{width:38px;height:38px;border-radius:50%;background:#00a884;color:#04201b;display:flex;align-items:center;justify-content:center;font-size:15px}
+
+  /* footer / notes */
+  .proto-notes{max-width:1240px;margin:0 auto;padding:8px 28px 50px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px;border-top:1px solid var(--line);padding-top:26px}
+  .proto-notes h4{margin:0 0 7px;font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--cyan);font-weight:500}
+  .proto-notes p{margin:0;font-size:12px;color:var(--muted);line-height:1.65}
+  .proto-notes code{font-family:var(--mono);font-size:10.5px;color:#B9CDDB}
+  @media (max-width:760px){
+    .page-head{padding:26px 18px 14px}
+    .tabs,.stage{padding-left:18px;padding-right:18px}
+    .cols{grid-template-columns:1fr}
+    .kpis{grid-template-columns:1fr 1fr}
+    .proto-notes{grid-template-columns:1fr;padding-left:18px;padding-right:18px}
+    .phone{width:100%}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="page-head">
+  <div>
+    <div class="kicker">Noova PH · Prototipo de producto v1 · Diseño de interfaces</div>
+    <h1>Tres superficies, un mismo sistema</h1>
+    <p>El panel del administrador, la PWA del residente y Noa por WhatsApp. Interactúa: aprueba el gasto del copiloto en el panel, paga la cuota en la PWA y mira cómo conversa Noa. Todo el dinero sale del mismo libro mayor.</p>
+  </div>
+  <span class="demo-tag">Prototipo · datos de demostración</span>
+</div>
+
+<div class="tabs" role="tablist" aria-label="Superficies del prototipo">
+  <button class="tab active" data-surface="admin" role="tab" aria-selected="true"><span class="n">01</span> Panel administrador</button>
+  <button class="tab" data-surface="pwa" role="tab" aria-selected="false"><span class="n">02</span> PWA del residente</button>
+  <button class="tab" data-surface="wa" role="tab" aria-selected="false"><span class="n">03</span> WhatsApp con Noa</button>
+</div>
+
+<div class="stage">
+
+  <!-- ============ ADMIN ============ -->
+  <section class="surface active" id="surface-admin">
+    <p class="frame-note"><b>Superficie: Operate / Monitor.</b> Densidad para decidir y actuar. Prueba <b>Aprobar</b> el gasto del copiloto o <b>Enviar recordatorio</b> en la tabla.</p>
+    <div class="app-wrap">
+      <div class="app">
+        <aside class="side">
+          <div class="side-brand">Noova<span>.</span><small>PH</small></div>
+          <div class="ph-name"><strong>PH Mirador del Pacífico</strong><span>Administradora · 3 PH · 52 unidades</span></div>
+          <nav>
+            <a class="on" href="#surface-admin" onclick="return false"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 13h8V3H3zM13 21h8V3h-8zM3 21h8v-6H3z"/></svg></span>Dashboard</a>
+            <a href="#surface-admin" onclick="return false"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/></svg></span>Unidades</a>
+            <a href="#surface-admin" onclick="return false"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 7h18v12H3z"/><path d="M3 11h18"/></svg></span>Finanzas</a>
+            <a href="#surface-admin" onclick="return false"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span>Pagos y cobros</a>
+            <a href="#surface-admin" onclick="return false"><span class="ic"><svg viewBox="0 0 24 24"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/></svg></span>PQRS</a>
+            <a href="#surface-admin" onclick="return false"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg></span>Agentes</a>
+          </nav>
+          <div class="side-foot"><div class="who">Ana Ríos</div><div class="role">Administradora · MFA activo</div></div>
+        </aside>
+        <div class="main">
+          <div class="app-top">
+            <div><h2>Dashboard</h2><div class="sub">Noviembre 2026 · corte 28 nov, 09:45 · PH Mirador del Pacífico</div></div>
+            <div class="top-actions"><span class="pill">MFA activo</span><button class="btn">Exportar CSV</button></div>
+          </div>
+          <div class="kpis">
+            <div class="kpi"><div class="lab">Recaudación del mes</div><div class="val">B/. 18,240</div><div class="delta up">▲ 6,4 % vs. octubre</div></div>
+            <div class="kpi"><div class="lab">Morosidad</div><div class="val">8,4<small>%</small></div><div class="delta up">▼ 1,2 pts vs. octubre</div></div>
+            <div class="kpi"><div class="lab">Unidades al día</div><div class="val">46<small>/ 52</small></div><div class="delta">6 unidades con saldo</div></div>
+            <div class="kpi"><div class="lab">Caja disponible</div><div class="val">B/. 41,300</div><div class="delta">Fondo para Imprevistos: B/. 8,120</div></div>
+          </div>
+          <div class="cols">
+            <div class="card">
+              <div class="chart-head">
+                <div><h3>Recaudación mensual</h3><div class="card-sub">Últimos 6 meses · miles de balboas</div></div>
+                <span class="pill" style="color:var(--cyan);border-color:rgba(53,199,238,.3)">Meta 18,0 mil</span>
+              </div>
+              <div class="bars" role="img" aria-label="Recaudación: jun 14,2; jul 15,8; ago 16,1; sep 17,4; oct 16,9; nov 18,24">
+                <div class="bar"><span class="v">14,2</span><span class="col" style="height:58%"></span><span class="m">Jun</span></div>
+                <div class="bar"><span class="v">15,8</span><span class="col" style="height:65%"></span><span class="m">Jul</span></div>
+                <div class="bar"><span class="v">16,1</span><span class="col" style="height:66%"></span><span class="m">Ago</span></div>
+                <div class="bar"><span class="v">17,4</span><span class="col" style="height:71%"></span><span class="m">Sep</span></div>
+                <div class="bar"><span class="v">16,9</span><span class="col" style="height:69%"></span><span class="m">Oct</span></div>
+                <div class="bar now"><span class="v">18,24</span><span class="col" style="height:78%"></span><span class="m">Nov</span></div>
+              </div>
+              <div class="chart-legend"><span><i style="background:rgba(53,199,238,.3)"></i>Meses cerrados</span><span><i style="background:var(--cyan)"></i>Mes en curso</span><span>Fuente: asientos del libro mayor</span></div>
+            </div>
+            <div class="card">
+              <h3>Aprobaciones del copiloto</h3>
+              <div class="card-sub">Nada toca el libro mayor sin tu confirmación</div>
+              <div class="approval" id="approval-card">
+                <div class="eyebrow"><span>Copiloto · esperando aprobación</span><span>Confianza 97 %</span></div>
+                <h4>Factura ENSA · Energía</h4>
+                <div class="meta">Nov 2026 · Servicios públicos · leída de foto · proveedor ENSA</div>
+                <div class="amt">B/. 1,284.50</div>
+                <div class="actions">
+                  <button class="btn primary" id="approve-btn">Aprobar y contabilizar</button>
+                  <button class="btn danger" id="reject-btn">Rechazar</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="cols">
+            <div class="card">
+              <h3>Unidades críticas</h3>
+              <div class="card-sub">Ordenadas por días de atraso · acción sugerida por Cobro</div>
+              <table class="tbl">
+                <thead><tr><th>Unidad</th><th>Saldo</th><th>Atraso</th><th></th></tr></thead>
+                <tbody>
+                  <tr><td><span class="unit">C-102</span><span class="name">Inversiones Istmo, S.A.</span></td><td class="amt">B/. 1,124.50</td><td class="days">94 días</td><td><button class="btn" data-remind="C-102">Plan de pago</button></td></tr>
+                  <tr><td><span class="unit">B-204</span><span class="name">Carlos Méndez</span></td><td class="amt">B/. 740.00</td><td class="days">62 días</td><td><button class="btn" data-remind="B-204">Enviar recordatorio</button></td></tr>
+                  <tr><td><span class="unit">A-308</span><span class="name">Lucía Ferrer</span></td><td class="amt">B/. 370.00</td><td class="days">31 días</td><td><button class="btn" data-remind="A-308">Enviar recordatorio</button></td></tr>
+                  <tr><td><span class="unit">B-110</span><span class="name">Sofía Quintero</span></td><td class="amt">B/. 210.00</td><td class="days">12 días</td><td><button class="btn" data-remind="B-110">Enviar recordatorio</button></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="card">
+              <h3>Actividad de agentes</h3>
+              <div class="card-sub">Hoy · todo trazado a una conversación o a un asiento</div>
+              <ul class="feed" id="feed">
+                <li><span class="ag cobro">Cobro</span><div>Envió 12 recordatorios y registró 4 promesas de pago.<time>09:42</time></div></li>
+                <li><span class="ag conta">Conta</span><div>Concilió 38 de 40 movimientos del extracto bancario.<time>09:15</time></div></li>
+                <li><span class="ag noa">Noa</span><div>Respondió 27 consultas; 2 derivadas a Ana con resumen.<time>08:50</time></div></li>
+                <li><span class="ag sys">Sistema</span><div>Emitió 52 cargos del período nov-2026 (idempotente).<time>08:00</time></div></li>
+              </ul>
+            </div>
+          </div>
+          <div class="admin-foot"><span>Datos demo · los KPIs se derivan del libro mayor; el drill-down lista los asientos que los componen.</span><span>Prototipo Noova PH v1</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PWA ============ -->
+  <section class="surface" id="surface-pwa">
+    <p class="frame-note"><b>Superficie: Operate móvil.</b> La residente ve su saldo real, paga en 3 toques y no necesita descargar una app. Prueba <b>Pagar ahora</b>.</p>
+    <div class="phone-stage">
+      <div class="phone">
+        <div class="phone-screen">
+          <div class="statusbar"><span>9:41</span><span class="dots"><i></i><span>5G</span></span></div>
+          <div class="pwa-head">
+            <div><div class="hi">Hola, Marta</div><h2>Tu comunidad</h2><div class="unit">A-101 · PH Mirador del Pacífico</div></div>
+            <div class="avatar" aria-hidden="true">M</div>
+          </div>
+          <div class="pwa-body">
+            <div class="balance">
+              <div class="lab">Saldo pendiente</div>
+              <div class="amount" id="pwa-balance">B/. 245.80</div>
+              <div class="due">Vence el <b>5 dic 2026</b> · cuota B/. 185.00 + recargo B/. 60.80</div>
+              <div class="cta"><button class="btn-lg primary" id="pay-now">Pagar ahora</button><button class="btn-lg ghost" aria-label="Ver estado de cuenta" onclick="return false">Estado</button></div>
+            </div>
+            <div class="quick">
+              <button type="button">Reservar área<small>Piscina, salón, BBQ</small></button>
+              <button type="button">Reportar incidencia<small>Foto, voz o texto</small></button>
+              <button type="button">Ver reglamento<small>Con citas de la Ley 284</small></button>
+              <button type="button">Pagar servicios<small>Fase 2 · hub de pagos</small></button>
+            </div>
+            <div class="mini-card">
+              <div><div class="t">Próxima reserva</div><div class="s">Piscina · sábado 6 dic, 10:00–12:00</div></div>
+              <span class="chip" id="res-chip">Confirmada</span>
+            </div>
+            <div class="noa-card">
+              <div class="noa-orb" aria-hidden="true"></div>
+              <div><div class="t">Noa te responde por WhatsApp</div><div class="s">Saldo, reservas y PQRS 24/7 con tu identidad verificada.</div></div>
+            </div>
+          </div>
+          <div class="pwa-tabbar" aria-hidden="true">
+            <a class="on" href="#surface-pwa" onclick="return false"><span>⌂</span>Inicio</a>
+            <a href="#surface-pwa" onclick="return false"><span>≡</span>Pagos</a>
+            <a href="#surface-pwa" onclick="return false"><span>◫</span>Reservas</a>
+            <a href="#surface-pwa" onclick="return false"><span>○</span>Más</a>
+          </div>
+
+          <!-- payment sheet -->
+          <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Pagar saldo">
+            <div class="sheet-inner">
+              <div id="pay-form">
+                <h3>Pagar B/. 245.80</h3>
+                <div class="sub">Unidad A-101 · el pago se aplica a los cargos más antiguos</div>
+                <div class="method sel" data-method="yappy" role="button" tabindex="0">
+                  <div><div class="mn">Yappy</div><div class="ms">Pago instantáneo con QR</div></div><div class="mf">Comisión 1 %<br>B/. 2.46</div>
+                </div>
+                <div class="method" data-method="ach" role="button" tabindex="0">
+                  <div><div class="mn">ACH</div><div class="ms">Débito desde tu banco</div></div><div class="mf">Sin comisión<br>B/. 0.00</div>
+                </div>
+                <div class="method" data-method="card" role="button" tabindex="0">
+                  <div><div class="mn">Tarjeta</div><div class="ms">Crédito o débito · PSP local</div></div><div class="mf">Comisión 2,9 % + 0,30<br>B/. 7.43</div>
+                </div>
+                <div class="total"><span>Total a pagar (comisión incluida)</span><b id="pay-total">B/. 248.26</b></div>
+                <button class="btn-lg primary" id="confirm-pay" style="width:100%">Confirmar pago</button>
+              </div>
+              <div class="success" id="pay-success">
+                <div class="circle">✓</div>
+                <h3>Pago recibido</h3>
+                <p>Tu pago fue aplicado a la cuota de noviembre y al recargo. Tu saldo es <b style="color:var(--ink)">B/. 0.00</b>. Recibo disponible en tu estado de cuenta.</p>
+                <button class="btn-lg ghost" id="reset-pay" style="width:100%">Volver al inicio</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ WHATSAPP ============ -->
+  <section class="surface" id="surface-wa">
+    <p class="frame-note"><b>Superficie: Conversación.</b> Noa verifica identidad con OTP antes de exponer datos, responde con el saldo real y crea la reserva en el sistema. Lo que dice es lo que pasó.</p>
+    <div class="phone-stage">
+      <div class="phone">
+        <div class="phone-screen" style="background:#0b141a;padding:0">
+          <div class="statusbar" style="padding:12px 18px 4px;color:#aebac1"><span>9:41</span><span class="dots"><i style="border-color:rgba(174,186,193,.6)"></i><span>5G</span></span></div>
+          <div class="wa">
+            <div class="wa-head">
+              <span class="back" aria-hidden="true">‹</span>
+              <div class="wa-av" aria-hidden="true">N</div>
+              <div><div class="who">Noa · Noova PH</div><div class="st">Asistente de tu PH · en línea</div></div>
+            </div>
+            <div class="wa-body">
+              <span class="day">Hoy</span>
+              <div class="msg out">¿Cuánto debo?<span class="time">09:12</span></div>
+              <div class="msg in">Hola, Marta. Para ver tu saldo, responde con el código de 6 dígitos que te acabo de enviar al teléfono registrado.<span class="time">09:12</span></div>
+              <div class="msg out">482913<span class="time">09:13</span></div>
+              <div class="msg in"><span class="tag">Identidad verificada</span>Unidad A-101: saldo <b>B/. 245.80</b> (cuota de noviembre B/. 185.00 + recargo por mora B/. 60.80). Vence el 5 de diciembre.
+                <div class="paylink"><div><div class="pt">Pagar en Noova PH</div><div class="ps">noova.ph/p/8f2k · Yappy, ACH o tarjeta</div></div><span class="go">Pagar</span></div>
+                <span class="time">09:13</span></div>
+              <div class="msg out">Quiero reservar la piscina el sábado a las 10<span class="time">09:14</span></div>
+              <div class="msg in">La piscina está libre el sábado 6 de diciembre de 10:00 a 12:00. Aforo 12 personas, tarifa B/. 15.00. ¿La confirmo?<span class="time">09:14</span></div>
+              <div class="msg out">Sí<span class="time">09:14</span></div>
+              <div class="msg in">Reserva <b>R-1042</b> confirmada. El pago de B/. 15.00 queda en tu próximo estado de cuenta. ¿Necesitas algo más?<span class="time">09:14</span></div>
+            </div>
+            <div class="wa-chips"><span>Ver estado de cuenta</span><span>Hablar con una persona</span></div>
+            <div class="wa-input"><div class="box">Escribe un mensaje</div><div class="send" aria-hidden="true">➤</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="proto-notes">
+  <div><h4>Qué es real en este prototipo</h4><p>Los flujos, la jerarquía y las reglas: pago en 3 toques, comisión del PSP visible, aprobación humana antes de contabilizar, OTP antes de exponer saldo, reserva creada en el sistema. Los montos y nombres son ficticios.</p></div>
+  <div><h4>Qué se implementa en Fase 1</h4><p>Panel admin, PWA residente, pagos con PSP local, copiloto con aprobaciones, Noa por WhatsApp, PQRS y reservas. <code>Pagar servicios</code> y el marketplace quedan señalados como Fase 2.</p></div>
+  <div><h4>Tokens</h4><p><code>#071C2C</code> fondo · <code>#0E2A40</code> superficie · <code>#35C7EE</code> primario · <code>#3DDC97</code> éxito · <code>#F6C453</code> atención · <code>#FF6B6B</code> crítico. Manrope + IBM Plex Mono; objetivos táctiles ≥ 44 px.</p></div>
+</div>
+
+<script>
+(function(){
+  // Tabs de superficie
+  const tabs = document.querySelectorAll('.tab[data-surface]');
+  const surfaces = document.querySelectorAll('.surface');
+  tabs.forEach(tab => tab.addEventListener('click', () => {
+    tabs.forEach(t => { t.classList.remove('active'); t.setAttribute('aria-selected','false'); });
+    tab.classList.add('active'); tab.setAttribute('aria-selected','true');
+    surfaces.forEach(s => s.classList.toggle('active', s.id === 'surface-' + tab.dataset.surface));
+  }));
+
+  // Admin: aprobación del copiloto
+  const card = document.getElementById('approval-card');
+  const feed = document.getElementById('feed');
+  function addFeed(ag, cls, text){
+    const li = document.createElement('li');
+    li.innerHTML = `<span class="ag ${cls}">${ag}</span><div>${text}<time>09:46</time></div>`;
+    feed.prepend(li);
+  }
+  document.getElementById('approve-btn').addEventListener('click', () => {
+    card.classList.add('done');
+    card.innerHTML = `<div class="eyebrow"><span>Aprobado · contabilizado</span><span>Gasto G-204</span></div>
+      <h4>Factura ENSA · Energía</h4>
+      <div class="meta">Asiento generado en el libro mayor · presupuesto Servicios públicos actualizado</div>
+      <div class="amt">B/. 1,284.50</div>
+      <div class="ok">Aprobado por Ana Ríos. La acción quedó en audit_log con modelo, prompt y documento adjunto.</div>`;
+    addFeed('Copiloto', 'conta', 'Registró el gasto ENSA B/. 1,284.50 · aprobado por Ana.');
+  });
+  document.getElementById('reject-btn').addEventListener('click', () => {
+    card.classList.add('done');
+    card.style.borderColor = 'rgba(255,107,107,.35)';
+    card.style.background = 'rgba(255,107,107,.05)';
+    card.innerHTML = `<div class="eyebrow" style="color:var(--coral)"><span>Rechazado</span><span>Sin asiento</span></div>
+      <h4>Factura ENSA · Energía</h4>
+      <div class="meta">El borrador se descartó; no tocó el libro mayor. Puedes pedirle al copiloto que lo corrija.</div>
+      <div class="ok" style="color:var(--muted)">Motivo registrado en audit_log.</div>`;
+    addFeed('Copiloto', 'sys', 'Borrador de gasto ENSA rechazado por Ana.');
+  });
+
+  // Admin: recordatorios
+  document.querySelectorAll('[data-remind]').forEach(btn => btn.addEventListener('click', () => {
+    const unit = btn.dataset.remind;
+    btn.outerHTML = `<span class="sent">Recordatorio enviado</span>`;
+    addFeed('Cobro', 'cobro', `Envió recordatorio a la unidad ${unit} por WhatsApp.`);
+  }));
+
+  // PWA: pago
+  const sheet = document.getElementById('sheet');
+  document.getElementById('pay-now').addEventListener('click', () => {
+    document.getElementById('pay-form').style.display = 'block';
+    document.getElementById('pay-success').classList.remove('show');
+    sheet.classList.add('open');
+  });
+  const totals = { yappy: 'B/. 248.26', ach: 'B/. 245.80', card: 'B/. 253.23' };
+  const methods = document.querySelectorAll('.method');
+  methods.forEach(m => {
+    const pick = () => { methods.forEach(x => x.classList.remove('sel')); m.classList.add('sel'); document.getElementById('pay-total').textContent = totals[m.dataset.method]; };
+    m.addEventListener('click', pick);
+    m.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); pick(); } });
+  });
+  sheet.addEventListener('click', e => { if(e.target === sheet) sheet.classList.remove('open'); });
+  document.getElementById('confirm-pay').addEventListener('click', () => {
+    document.getElementById('pay-form').style.display = 'none';
+    document.getElementById('pay-success').classList.add('show');
+    document.getElementById('pwa-balance').textContent = 'B/. 0.00';
+    document.getElementById('pay-now').textContent = 'Pagar ahora';
+    document.getElementById('pay-now').disabled = true;
+    document.getElementById('pay-now').style.opacity = '.45';
+  });
+  document.getElementById('reset-pay').addEventListener('click', () => {
+    sheet.classList.remove('open');
+    document.getElementById('pwa-balance').textContent = 'B/. 245.80';
+    const b = document.getElementById('pay-now'); b.disabled = false; b.style.opacity = '';
+  });
+})();
+</script>
+</body>
+</html>
