@@ -2,7 +2,7 @@
 
 **El sistema operativo para comunidades residenciales.** Plataforma SaaS multi-tenant para administrar propiedad horizontal (PH) en Panamá y Latinoamérica: administración, hub de pagos, facturación, comunidad, seguridad, marketplace y agentes de IA que ejecutan trabajo real. Forma parte de **Noova Group**.
 
-> **Estado**: Fase 0 — constitución, spec 001 y benchmark competitivo. Aún no hay código de aplicación. La spec está en `specs/001-noova-ph-foundation/` y la investigación de mercado en `research.md`.
+> **Estado**: Fase 0 — constitución, spec 001 aprobada tras la ronda de grill, plan técnico, modelo de datos, contratos y tasks. Aún no hay código de aplicación. Todo vive en `specs/001-noova-ph-foundation/` y la investigación de mercado en `research.md`.
 
 ## Qué resuelve
 
@@ -63,7 +63,13 @@ Cuando exista la app: `npm run lint`, `npm run typecheck`, `npm test`, `npm run 
 
 - [Constitución](.specify/memory/constitution.md)
 - [Spec 001 — Núcleo operativo, hub de pagos y copiloto agéntico](specs/001-noova-ph-foundation/spec.md)
+- [Plan técnico](specs/001-noova-ph-foundation/plan.md)
+- [Modelo de datos](specs/001-noova-ph-foundation/data-model.md)
+- [Contratos HTTP](specs/001-noova-ph-foundation/contracts/http-api.md) y [webhooks/agentes](specs/001-noova-ph-foundation/contracts/webhooks-and-agents.md)
+- [Tasks](specs/001-noova-ph-foundation/tasks.md) · [Quickstart](specs/001-noova-ph-foundation/quickstart.md)
 - [Research — benchmark competitivo y contexto Panamá](specs/001-noova-ph-foundation/research.md)
+- [ADR-0001 — Stack, pagos locales y gateway de IA](docs/adr/0001-stack-y-pagos.md)
+- [Benchmark, agentes y blueprint visual (HTML)](docs/design/noova-ph-estrategia-v1.html)
 - [Visión de producto (12 módulos)](docs/product-vision.md)
 - [Flujo de trabajo](docs/WORKFLOW.md)
 - [Contributing](CONTRIBUTING.md)

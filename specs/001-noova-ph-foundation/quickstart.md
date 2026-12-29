@@ -1,0 +1,69 @@
+# Quickstart — Noova PH (Fase 1)
+
+Guía para levantar el entorno, correr los gates y validar los flujos críticos. **Estado actual**: los comandos de la app se habilitan al completar T001–T006 (`tasks.md`); hoy solo corre `node scripts/check-docs.mjs`.
+
+## Prerrequisitos
+
+- Node.js 24 LTS + npm 11
+- Docker Desktop (para Supabase local) o un proyecto Supabase de desarrollo
+- `specify` CLI 1.4.2 (spec-kit) — ya instalado en este equipo
+- Git y credenciales de GitHub con acceso al repo
+- (Para integraciones reales, no para el primer arranque) cuenta de WhatsApp Business, sandbox del PSP y, en P2, contrato PAC
+
+## Puesta en marcha (cuando exista la app)
+
+```bash
+# 1. Dependencias
+npm install
+
+# 2. Variables de entorno
+cp .env.example .env.local
+# completar: NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY,
+# SUPABASE_SERVICE_ROLE_KEY, LITELLM_BASE_URL, LITELLM_API_KEY,
+# WHATSAPP_*, PSP_* (Yappy/PagueloFácil/Tilopay), APP_URL
+
+# 3. Base local + migraciones + seed
+npx supabase start
+npm run db:reset
+
+# 4. App
+npm run dev          # http://localhost:3000
+
+# 5. Gates
+npm run lint
+npm run typecheck
+npm test
+npm run test:integration   # RLS, ledger, pagos
+npm run test:e2e           # Playwright
+npm run test:evals         # agentes (si LITELLM_* está configurado)
+node scripts/check-docs.mjs
+```
+
+## Cuentas del seed
+
+| Persona | Email | Rol | PH |
+|---|---|---|---|
+| Ana Admin | `ana@demo.noova.ph` | `org_admin` | Costa del Saber |
+| Luis Propietario | `luis@demo.noova.ph` | `owner` (unidad A-101) | Costa del Saber |
+| Marta Inquilina | `marta@demo.noova.ph` | `tenant` (unidad A-101) | Costa del Saber |
+| Junta | `junta@demo.noova.ph` | `board_member` | Costa del Saber |
+| Otra PH | `otro@demo.noova.ph` | `org_admin` | Otra PH (para probar aislamiento) |
+
+Las contraseñas del seed son solo para desarrollo local y no deben usarse en ningún ambiente compartido.
+
+## Escenarios de validación (según `spec.md`)
+
+1. **US1 — estructura**: iniciar sesión como Ana, crear una PH de 4 unidades (coeficientes 4000/3000/2000/1000), importar propietarios, invitar a Luis; verificar que Luis solo ve su unidad y que `otro@demo.noova.ph` recibe 404 en la PH de Ana.
+2. **US2 — facturación**: emitir el período `2026-12`, ver 4 cargos con desglose (cuota, fondo ≥ 1 %), verificar que re-emitir no duplica; aplicar un pago parcial y comparar el saldo con `unit_balances` y el libro mayor.
+3. **US3 — pago**: como Marta, abrir el enlace de pago, pagar con `MockProvider`; simular el webhook dos veces; verificar un solo pago, saldo actualizado, recibo descargable y asiento de auditoría.
+4. **US4 — panel**: como Ana, ver recaudación, morosidad, unidades al día y caja; abrir el drill-down y confirmar que cada número suma los asientos; exportar CSV.
+5. **US5 — asistente**: desde WhatsApp mock (o chat PWA), pedir «¿cuánto debo?»; verificar OTP de identidad, saldo exacto, enlace de pago; pedir datos de otra unidad y confirmar la negativa registrada.
+6. **US6 — copiloto**: como Ana, enviar la foto de una factura; revisar el borrador extraído; aprobar; verificar gasto en el libro mayor, asiento en `audit_log` y consumo en `ai_usage`.
+7. **US7–US10 (P2)**: crear un ticket y ver SLA; reservar un área y pagar; publicar comunicado y ver acuse de lectura; emitir factura electrónica en sandbox del PAC.
+
+## Troubleshooting
+
+- **`specify integration status` reporta `ERROR unsafe-multi-install`**: es una limitación del CLI al coexistir `hermes` (no declarado multi-install safe) con `claude` y `codex`; las tres integraciones funcionan. No impide los scripts.
+- **Supabase local no arranca**: verificar Docker Desktop y puertos 54321–54324 libres.
+- **Webhook del PSP no llega en local**: usar túnel (ngrok/cloudflared) y configurar `APP_URL` pública; para pruebas, `MockProvider` permite simular el evento localmente.
+- **Costo de IA inesperado**: revisar `ai_usage` y la bolsa de créditos por PH; el orquestador corta al superar el límite configurado.
