@@ -132,9 +132,17 @@ create policy towers_delete_staff
   using (public.auth_has_role(community_id, array['org_admin', 'admin', 'staff']::public.member_role[]));
 
 -- units: staff/junta ven todas; propietario/inquilino solo las suyas.
+-- Nota: el chequeo de rol va directo (no vía auth_unit_ids) porque en un
+-- INSERT ... RETURNING la función no ve la fila nueva dentro del mismo snapshot.
 create policy units_select_scoped
   on public.units for select to authenticated
-  using (id in (select public.auth_unit_ids(community_id)));
+  using (
+    public.auth_has_role(
+      community_id,
+      array['org_admin', 'admin', 'staff', 'board_member']::public.member_role[]
+    )
+    or id in (select public.auth_unit_ids(community_id))
+  );
 
 create policy units_insert_staff
   on public.units for insert to authenticated
