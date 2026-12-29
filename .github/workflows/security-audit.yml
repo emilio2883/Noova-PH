@@ -30,4 +30,4 @@ jobs:
       - name: Scan for secrets (gitleaks)
         run: |
           docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:latest detect \
-            --source /repo --no-git --redact --verbose
+            --source /repo --config /repo/.gitleaks.toml --no-git --redact --verbose
