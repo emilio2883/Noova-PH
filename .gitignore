@@ -1,0 +1,38 @@
+# Entorno
+.env
+.env.*
+!.env.example
+*.local
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+.turbo/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+
+# Python (scripts / tooling)
+.venv/
+__pycache__/
+*.pyc
+
+# Flutter (app móvil, cuando exista)
+.dart_tool/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# Herramientas
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Datos locales y secretos
+*.pem
+*.key
+*.keystore
+*.jks

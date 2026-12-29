@@ -1,0 +1,25 @@
+name: CI
+
+# Fase 0: valida constitución, spec 001, research y documentos obligatorios.
+# Cuando exista la app, este workflow suma lint + typecheck + tests + RLS + e2e + security.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  spec-and-docs:
+    name: spec + docs check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Verify required docs and spec sections
+        run: node scripts/check-docs.mjs
