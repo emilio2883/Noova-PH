@@ -109,7 +109,7 @@ Torre B,B-102,80,25,,,`;
     const inviteLink = (await page.getByTestId('invite-link').textContent())?.trim() ?? '';
     expect(inviteLink).toContain('/aceptar-invitacion/');
 
-    // 7) La propietaria acepta y ve su saldo: 101.00 + 10.10 mora = 111.10.
+    // 7) La propietaria acepta y ve su saldo: 101.00 cuota + 10.10 mora + 10.00 extraordinaria = 121.10.
     const ownerContext = await browser.newContext();
     const ownerPage = await ownerContext.newPage();
     await ownerPage.goto(inviteLink);
@@ -122,16 +122,17 @@ Torre B,B-102,80,25,,,`;
     await ownerPage.getByTestId('accept-submit').click();
     await expect(ownerPage).toHaveURL(new RegExp(`/mi-espacio/${communityId}`));
     await expect(ownerPage.getByTestId('resident-unit-card')).toContainText('A-101');
-    await expect(ownerPage.getByTestId('resident-unit-balance')).toContainText('111.10');
+    await expect(ownerPage.getByTestId('resident-unit-balance')).toContainText('121.10');
 
     // 8) Estado de cuenta en pantalla y en PDF.
     await ownerPage.getByTestId('resident-statement-link').click();
     await expect(ownerPage.getByRole('heading', { name: 'Unidad A-101' })).toBeVisible();
     await expect(ownerPage.getByTestId('statement-opening')).toContainText('0.00');
-    await expect(ownerPage.getByTestId('statement-closing')).toContainText('111.10');
-    await expect(ownerPage.getByTestId('statement-line')).toHaveCount(2);
+    await expect(ownerPage.getByTestId('statement-closing')).toContainText('121.10');
+    await expect(ownerPage.getByTestId('statement-line')).toHaveCount(3);
     await expect(ownerPage.getByTestId('statement-table')).toContainText(`Cuota ordinaria ${period}`);
     await expect(ownerPage.getByTestId('statement-table')).toContainText('Recargo por mora');
+    await expect(ownerPage.getByTestId('statement-table')).toContainText('Reparación de ascensor');
 
     const pdfHref = await ownerPage.getByTestId('statement-pdf-link').getAttribute('href');
     expect(pdfHref).toContain('/statement.pdf');
