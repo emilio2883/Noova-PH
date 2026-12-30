@@ -73,12 +73,26 @@ Torre B,B-102,80,25,,,`;
     await expect(inviteePage.getByRole('heading', { name: 'Hola residente' })).toBeVisible();
 
     // 4) La propietaria no puede administrar la estructura: la ve en solo lectura.
-    const cookieNames = (await inviteeContext.cookies()).map((cookie) => cookie.name);
+    const describeCookies = async (context: typeof inviteeContext) =>
+      (await context.cookies()).map((c) => `${c.name}@${c.domain}${c.path} secure=${c.secure} sameSite=${c.sameSite} len=${c.value.length}`);
+    console.log('[us1-debug] invitee cookies detail:', (await describeCookies(inviteeContext)).join(' | '));
+    console.log('[us1-debug] admin cookies detail:', (await describeCookies(adminContext)).join(' | '));
+    console.log(
+      '[us1-debug] document.cookie:',
+      await inviteePage.evaluate(() => document.cookie.slice(0, 200)),
+    );
+    inviteePage.on('request', (req) => {
+      if (req.url().includes(`/admin/${communityId}/estructura`)) {
+        console.log(
+          `[us1-debug] goto request headers cookie=${(req.headers()['cookie'] ?? '(none)').slice(0, 160)}`,
+        );
+      }
+    });
     const apiStatus = await inviteePage.evaluate(async (id) => {
       const res = await fetch(`/api/communities/${id}`);
       return res.status;
     }, communityId);
-    console.log(`[us1-debug] before goto: apiStatus=${apiStatus} cookies=${cookieNames.join('|')}`);
+    console.log(`[us1-debug] before goto: apiStatus=${apiStatus}`);
     const response = await inviteePage.goto(`/admin/${communityId}/estructura`);
     const banner = inviteePage.getByText('solo lectura sobre la estructura');
     if ((await banner.count()) === 0) {
