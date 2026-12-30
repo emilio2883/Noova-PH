@@ -117,7 +117,7 @@ as $$
   from public.invitations i
   join public.communities c on c.id = i.community_id
   where length(coalesce(p_token, '')) between 20 and 128
-    and i.token_hash = encode(digest(p_token, 'sha256'), 'hex')
+    and i.token_hash = encode(sha256(convert_to(p_token, 'UTF8')), 'hex')
   limit 1
 $$;
 
@@ -158,7 +158,7 @@ begin
   from auth.users
   where id = v_uid;
 
-  v_hash := encode(digest(coalesce(p_token, ''), 'sha256'), 'hex');
+  v_hash := encode(sha256(convert_to(coalesce(p_token, ''), 'UTF8')), 'hex');
   select * into v_inv from public.invitations where token_hash = v_hash;
   if v_inv.id is null then
     raise exception 'INVITATION_NOT_FOUND' using errcode = 'P0002';
