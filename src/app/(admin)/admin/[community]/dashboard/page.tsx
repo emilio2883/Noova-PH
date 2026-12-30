@@ -24,6 +24,15 @@ export default async function DashboardPage({
         Los indicadores se derivan del libro mayor. Aún no hay movimientos para esta comunidad.
       </p>
 
+      <div className="mt-4 flex flex-wrap gap-4 text-sm">
+        <a href={`/admin/${community}/estructura`} className="font-semibold text-primary hover:underline">
+          Estructura (torres y unidades) →
+        </a>
+        <a href={`/admin/${community}/personas`} className="font-semibold text-primary hover:underline">
+          Personas e invitaciones →
+        </a>
+      </div>
+
       <dl className="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {kpis.map((kpi) => (
           <div key={kpi.label} className="rounded-lg border border-line bg-surface/60 px-4 py-4">

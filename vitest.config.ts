@@ -19,6 +19,7 @@ export default defineConfig({
         'src/lib/idempotency.ts',
         'src/modules/ledger/**/*.ts',
         'src/modules/audit/**/*.ts',
+        'src/modules/communities/**/*.ts',
       ],
       thresholds: {
         lines: 85,

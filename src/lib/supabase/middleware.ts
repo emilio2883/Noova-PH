@@ -2,7 +2,7 @@ import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 import { isSupabaseConfigured, supabaseEnv } from '@/lib/supabase/env';
 
-const PROTECTED_PREFIXES = ['/admin', '/mi-espacio'];
+const PROTECTED_PREFIXES = ['/admin', '/mi-espacio', '/mfa'];
 
 /**
  * Refresca la sesión de Supabase en cada request y protege las rutas privadas.
@@ -32,20 +32,33 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
     },
   });
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
   const { pathname, search } = request.nextUrl;
   const isProtected = PROTECTED_PREFIXES.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
   );
 
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
   if (!user && isProtected) {
+    console.warn('[proxy] acceso sin sesión → /login', pathname);
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = '/login';
     redirectUrl.search = `?next=${encodeURIComponent(pathname + search)}`;
     return NextResponse.redirect(redirectUrl);
+  }
+
+  // FR-004: si la cuenta tiene un factor TOTP verificado, exige AAL2 antes de
+  // entrar a rutas privadas (la propia /mfa queda exenta para evitar bucles).
+  if (user && isProtected && pathname !== '/mfa' && !pathname.startsWith('/mfa/')) {
+    const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (aal?.nextLevel === 'aal2' && aal.currentLevel !== 'aal2') {
+      const mfaUrl = request.nextUrl.clone();
+      mfaUrl.pathname = '/mfa';
+      mfaUrl.search = `?next=${encodeURIComponent(pathname + search)}`;
+      return NextResponse.redirect(mfaUrl);
+    }
   }
 
   if (user && (pathname === '/login' || pathname === '/registro')) {
