@@ -1,0 +1,114 @@
+-- Seed de demostración — PH Costa del Saber
+-- 2 torres, 12 unidades (coeficientes suman 10.000 bps), 3 personas, 4 membresías,
+-- 2 cargos y 1 pago de ejemplo en el libro mayor. Idempotente por id fijo.
+
+-- Organización y comunidad
+insert into public.organizations (id, name)
+values ('10000000-0000-4000-8000-000000000001', 'Administradora Costa del Saber')
+on conflict (id) do nothing;
+
+insert into public.communities (
+  id, org_id, name, legal_name, province, currency, due_day, late_fee_bps, reserve_rate_bps, status
+)
+values (
+  '10000000-0000-4000-8000-000000000010',
+  '10000000-0000-4000-8000-000000000001',
+  'PH Costa del Saber',
+  'Propiedad Horizontal Costa del Saber',
+  'Panamá',
+  'USD',
+  5,
+  1000,
+  100,
+  'active'
+)
+on conflict (id) do nothing;
+
+-- Torres
+insert into public.towers (id, community_id, name, sort_order)
+values
+  ('10000000-0000-4000-8000-000000000101', '10000000-0000-4000-8000-000000000010', 'Torre A', 1),
+  ('10000000-0000-4000-8000-000000000102', '10000000-0000-4000-8000-000000000010', 'Torre B', 2)
+on conflict (id) do nothing;
+
+-- Unidades: 6 por torre con coeficientes 1000, 900, 850, 800, 750 y 700 bps (5000 por torre, 10000 total)
+insert into public.units (id, community_id, tower_id, code, floor, area_m2, coefficient_bps)
+values
+  ('10000000-0000-4000-8000-000000001001', '10000000-0000-4000-8000-000000000010', '10000000-0000-4000-8000-000000000101', 'A-101', 1, 95.50, 1000),
+  ('10000000-0000-4000-8000-000000001002', '10000000-0000-4000-8000-000000000010', '10000000-0000-4000-8000-000000000101', 'A-102', 1, 90.00, 900),
+  ('10000000-0000-4000-8000-000000001003', '10000000-0000-4000-8000-000000000010', '10000000-0000-4000-8000-000000000101', 'A-103', 2, 85.00, 850),
+  ('10000000-0000-4000-8000-000000001004', '10000000-0000-4000-8000-000000000010', '10000000-0000-4000-8000-000000000101', 'A-104', 2, 80.00, 800),
+  ('10000000-0000-4000-8000-000000001005', '10000000-0000-4000-8000-000000000010', '10000000-0000-4000-8000-000000000101', 'A-105', 3, 75.00, 750),
+  ('10000000-0000-4000-8000-000000001006', '10000000-0000-4000-8000-000000000010', '10000000-0000-4000-8000-000000000101', 'A-106', 3, 70.00, 700),
+  ('10000000-0000-4000-8000-000000002001', '10000000-0000-4000-8000-000000000010', '10000000-0000-4000-8000-000000000102', 'B-101', 1, 95.50, 1000),
+  ('10000000-0000-4000-8000-000000002002', '10000000-0000-4000-8000-000000000010', '10000000-0000-4000-8000-000000000102', 'B-102', 1, 90.00, 900),
+  ('10000000-0000-4000-8000-000000002003', '10000000-0000-4000-8000-000000000010', '10000000-0000-4000-8000-000000000102', 'B-103', 2, 85.00, 850),
+  ('10000000-0000-4000-8000-000000002004', '10000000-0000-4000-8000-000000000010', '10000000-0000-4000-8000-000000000102', 'B-104', 2, 80.00, 800),
+  ('10000000-0000-4000-8000-000000002005', '10000000-0000-4000-8000-000000000010', '10000000-0000-4000-8000-000000000102', 'B-105', 3, 75.00, 750),
+  ('10000000-0000-4000-8000-000000002006', '10000000-0000-4000-8000-000000000010', '10000000-0000-4000-8000-000000000102', 'B-106', 3, 70.00, 700)
+on conflict (id) do nothing;
+
+-- Personas (sin auth_user_id: en local se vinculan al registrarse o vía admin API)
+insert into public.people (id, full_name, email, locale)
+values
+  ('10000000-0000-4000-8000-000000003001', 'Ana Ríos', 'ana@demo.noova.ph', 'es-PA'),
+  ('10000000-0000-4000-8000-000000003002', 'Luis Pérez', 'luis@demo.noova.ph', 'es-PA'),
+  ('10000000-0000-4000-8000-000000003003', 'Marta Gómez', 'marta@demo.noova.ph', 'es-PA')
+on conflict (id) do nothing;
+
+-- Membresías: Ana administradora, Luis propietario y miembro de junta, Marta inquilina
+insert into public.memberships (id, community_id, person_id, role, status)
+values
+  ('10000000-0000-4000-8000-000000004001', '10000000-0000-4000-8000-000000000010', '10000000-0000-4000-8000-000000003001', 'org_admin', 'active'),
+  ('10000000-0000-4000-8000-000000004002', '10000000-0000-4000-8000-000000000010', '10000000-0000-4000-8000-000000003002', 'owner', 'active'),
+  ('10000000-0000-4000-8000-000000004003', '10000000-0000-4000-8000-000000000010', '10000000-0000-4000-8000-000000003002', 'board_member', 'active'),
+  ('10000000-0000-4000-8000-000000004004', '10000000-0000-4000-8000-000000000010', '10000000-0000-4000-8000-000000003003', 'tenant', 'active')
+on conflict (id) do nothing;
+
+-- Relaciones unidad-persona (A-101: Luis propietario, Marta inquilina)
+insert into public.unit_relations (id, community_id, unit_id, person_id, kind, share_bps)
+values
+  ('10000000-0000-4000-8000-000000005001', '10000000-0000-4000-8000-000000000010', '10000000-0000-4000-8000-000000001001', '10000000-0000-4000-8000-000000003002', 'owner', 10000),
+  ('10000000-0000-4000-8000-000000005002', '10000000-0000-4000-8000-000000000010', '10000000-0000-4000-8000-000000001001', '10000000-0000-4000-8000-000000003003', 'tenant', 10000)
+on conflict (id) do nothing;
+
+-- Plan de cuentas mínimo
+insert into public.ledger_accounts (id, community_id, code, name, type, is_reserve)
+values
+  ('10000000-0000-4000-8000-000000006001', '10000000-0000-4000-8000-000000000010', '1100', 'Cartera de unidades', 'asset', false),
+  ('10000000-0000-4000-8000-000000006002', '10000000-0000-4000-8000-000000000010', '1010', 'Banco', 'asset', false),
+  ('10000000-0000-4000-8000-000000006003', '10000000-0000-4000-8000-000000000010', '4000', 'Ingresos por cuotas ordinarias', 'income', false),
+  ('10000000-0000-4000-8000-000000006004', '10000000-0000-4000-8000-000000000010', '4010', 'Fondo para Imprevistos', 'income', true),
+  ('10000000-0000-4000-8000-000000006005', '10000000-0000-4000-8000-000000000010', '5000', 'Gastos operativos', 'expense', false)
+on conflict (id) do nothing;
+
+-- Cargos de ejemplo (nov-2026): A-101 B/. 185.00 y A-102 B/. 165.00
+insert into public.ledger_transactions (id, community_id, kind, idempotency_key, metadata, created_at)
+values
+  ('10000000-0000-4000-8000-000000007001', '10000000-0000-4000-8000-000000000010', 'charge', 'seed:2026-11:A-101', '{"source": "seed"}'::jsonb, now() - interval '5 days'),
+  ('10000000-0000-4000-8000-000000007002', '10000000-0000-4000-8000-000000000010', 'charge', 'seed:2026-11:A-102', '{"source": "seed"}'::jsonb, now() - interval '5 days')
+on conflict (id) do nothing;
+
+insert into public.ledger_entries (id, transaction_id, community_id, account_id, unit_id, debit_cents, credit_cents, memo)
+values
+  ('10000000-0000-4000-8000-000000008001', '10000000-0000-4000-8000-000000007001', '10000000-0000-4000-8000-000000000010', '10000000-0000-4000-8000-000000006001', '10000000-0000-4000-8000-000000001001', 18500, 0, 'Cuota noviembre 2026 · A-101'),
+  ('10000000-0000-4000-8000-000000008002', '10000000-0000-4000-8000-000000007001', '10000000-0000-4000-8000-000000000010', '10000000-0000-4000-8000-000000006003', null, 0, 18500, 'Ingreso cuota noviembre 2026')
+on conflict (id) do nothing;
+
+insert into public.ledger_entries (id, transaction_id, community_id, account_id, unit_id, debit_cents, credit_cents, memo)
+values
+  ('10000000-0000-4000-8000-000000008003', '10000000-0000-4000-8000-000000007002', '10000000-0000-4000-8000-000000000010', '10000000-0000-4000-8000-000000006001', '10000000-0000-4000-8000-000000001002', 16500, 0, 'Cuota noviembre 2026 · A-102'),
+  ('10000000-0000-4000-8000-000000008004', '10000000-0000-4000-8000-000000007002', '10000000-0000-4000-8000-000000000010', '10000000-0000-4000-8000-000000006003', null, 0, 16500, 'Ingreso cuota noviembre 2026')
+on conflict (id) do nothing;
+
+-- Pago de ejemplo: A-101 abona B/. 100.00 (saldo resultante B/. 85.00)
+insert into public.ledger_transactions (id, community_id, kind, idempotency_key, metadata, created_at)
+values
+  ('10000000-0000-4000-8000-000000007003', '10000000-0000-4000-8000-000000000010', 'payment', 'seed:2026-11:pay:A-101', '{"source": "seed", "method": "yappy"}'::jsonb, now() - interval '2 days')
+on conflict (id) do nothing;
+
+insert into public.ledger_entries (id, transaction_id, community_id, account_id, unit_id, debit_cents, credit_cents, memo)
+values
+  ('10000000-0000-4000-8000-000000008005', '10000000-0000-4000-8000-000000007003', '10000000-0000-4000-8000-000000000010', '10000000-0000-4000-8000-000000006002', null, 10000, 0, 'Pago Yappy · A-101'),
+  ('10000000-0000-4000-8000-000000008006', '10000000-0000-4000-8000-000000007003', '10000000-0000-4000-8000-000000000010', '10000000-0000-4000-8000-000000006001', '10000000-0000-4000-8000-000000001001', 0, 10000, 'Aplicación pago A-101')
+on conflict (id) do nothing;

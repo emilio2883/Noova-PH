@@ -22,12 +22,12 @@ description: "Tasks for Noova PH Fase 1 (núcleo, pagos y copiloto agéntico)"
 
 ## Phase 1: Setup (infraestructura compartida)
 
-- [ ] T001 Inicializar proyecto Next.js (App Router) + TypeScript estricto en la raíz con `package.json`, `tsconfig.json` (`strict`, `noUncheckedIndexedAccess`), `next.config.ts` y estructura `src/app`, `src/modules`, `src/lib`, `src/components`
-- [ ] T002 Configurar lint/format (ESLint flat + Prettier + `eslint-plugin-tailwindcss`), scripts `lint`, `typecheck`, `test`, `test:integration`, `test:e2e`, `test:evals`
-- [ ] T003 [P] Configurar Vitest (unit + integration) y Playwright (e2e) con `tests/setup` y umbral de cobertura para `src/modules/ledger`, `src/modules/billing`, `src/modules/payments`
-- [ ] T004 [P] Configurar Supabase local (`supabase/config.toml`), `.env.example` y script `npm run db:reset` (migraciones + seed)
-- [ ] T005 [P] Definir tokens de diseño Noova (colores, tipografía, radios, sombras) en `src/styles/tokens.css`, Tailwind y shell base de UI (shadcn/ui) con layouts `(admin)` y `(resident)`
-- [ ] T006 Extender `.github/workflows/ci.yml` con lint + typecheck + unit + integration + e2e smoke + `check-docs`, y agregar `security-audit.yml` (npm audit, gitleaks, CodeQL si está disponible)
+- [x] T001 Inicializar proyecto Next.js (App Router) + TypeScript estricto en la raíz con `package.json`, `tsconfig.json` (`strict`, `noUncheckedIndexedAccess`), `next.config.ts` y estructura `src/app`, `src/modules`, `src/lib`, `src/components`
+- [x] T002 Configurar lint/format (ESLint flat + Prettier + `eslint-plugin-tailwindcss`), scripts `lint`, `typecheck`, `test`, `test:integration`, `test:e2e`, `test:evals`
+- [x] T003 [P] Configurar Vitest (unit + integration) y Playwright (e2e) con `tests/setup` y umbral de cobertura para `src/modules/ledger`, `src/modules/billing`, `src/modules/payments`
+- [x] T004 [P] Configurar Supabase local (`supabase/config.toml`), `.env.example` y script `npm run db:reset` (migraciones + seed)
+- [x] T005 [P] Definir tokens de diseño Noova (colores, tipografía, radios, sombras) en `src/styles/tokens.css`, Tailwind y shell base de UI (shadcn/ui) con layouts `(admin)` y `(resident)`
+- [x] T006 Extender `.github/workflows/ci.yml` con lint + typecheck + unit + integration + e2e smoke + `check-docs`, y agregar `security-audit.yml` (npm audit, gitleaks, CodeQL si está disponible)
 
 **Checkpoint**: `npm run lint && npm run typecheck && npm test` corre en local y CI.
 
@@ -35,17 +35,17 @@ description: "Tasks for Noova PH Fase 1 (núcleo, pagos y copiloto agéntico)"
 
 ## Phase 2: Foundational (bloquea todas las historias)
 
-- [ ] T007 Migración `supabase/migrations/0001_tenancy.sql`: `organizations`, `communities`, `towers`, `units`, `people`, `memberships`, `unit_relations`, `invitations` + constraints (coeficientes 0..10000, due_day 1..28, late_fee_bps ≤ 2000)
-- [ ] T008 Migración `0002_rls.sql`: funciones `auth_community_ids()`, `auth_has_role()`, `auth_unit_ids()` y policies SELECT/INSERT/UPDATE en todas las tablas de dominio (sin DELETE en financieras)
-- [ ] T009 [P] Tests de integración RLS en `tests/integration/rls.test.ts`: usuario de PH A no lee/inserta/actualiza datos de PH B; `owner`/`tenant` solo ven sus unidades; `board_member` solo lectura
-- [ ] T010 [P] `src/lib/money.ts` + `tests/unit/money.test.ts`: centavos enteros, `bps`, reparto por coeficiente con ajuste de redondeo, formato `USD`/`PAB`, rechazo de floats
-- [ ] T011 Migración `0003_ledger.sql`: `ledger_accounts`, `ledger_transactions`, `ledger_entries`, trigger de balance por transacción, RPC `post_ledger_transaction` (idempotente por `community_id, idempotency_key`), vista `unit_balances`
-- [ ] T012 [P] `src/modules/ledger/ledger.ts` + tests: débitos = créditos, saldo derivado, inmutabilidad (sin UPDATE/DELETE), reconstrucción de saldo desde cero
-- [ ] T013 [P] Migración `0004_audit.sql` + `src/modules/audit/audit.ts` + tests: `audit_log` append-only, función `write_audit`, consultas por PH y por entidad
-- [ ] T014 [P] `src/lib/idempotency.ts` + tests: clave compuesta, respuesta repetida, conflicto 409
-- [ ] T015 Autenticación Supabase (`@supabase/ssr`): login, registro, recuperación, MFA TOTP para `admin`/`staff`/`board_member`, aceptación de invitaciones en `src/app/(auth)` y middleware de sesión/rol
-- [ ] T016 [P] Observabilidad: `src/lib/logger.ts` (pino con `community_id`, `request_id`, `actor_id`), helper de métricas y middleware de request-id
-- [ ] T017 [P] `supabase/seed.sql` + script `scripts/seed-demo.ts`: PH «Costa del Saber» (2 torres, 12 unidades, coeficientes que suman 10000, 3 personas con roles, 2 cargos y 1 pago de ejemplo) — usado por tests y demo
+- [x] T007 Migración `supabase/migrations/0001_tenancy.sql`: `organizations`, `communities`, `towers`, `units`, `people`, `memberships`, `unit_relations`, `invitations` + constraints (coeficientes 0..10000, due_day 1..28, late_fee_bps ≤ 2000)
+- [x] T008 Migración `0002_rls.sql`: funciones `auth_community_ids()`, `auth_has_role()`, `auth_unit_ids()` y policies SELECT/INSERT/UPDATE en todas las tablas de dominio (sin DELETE en financieras)
+- [x] T009 [P] Tests de integración RLS en `tests/integration/rls.test.ts`: usuario de PH A no lee/inserta/actualiza datos de PH B; `owner`/`tenant` solo ven sus unidades; `board_member` solo lectura — ejecutado en el job `integration` de CI (local requiere Docker + Supabase CLI)
+- [x] T010 [P] `src/lib/money.ts` + `tests/unit/money.test.ts`: centavos enteros, `bps`, reparto por coeficiente con ajuste de redondeo, formato `USD`/`PAB`, rechazo de floats
+- [x] T011 Migración `0003_ledger.sql`: `ledger_accounts`, `ledger_transactions`, `ledger_entries`, trigger de balance por transacción, RPC `post_ledger_transaction` (idempotente por `community_id, idempotency_key`), vista `unit_balances`
+- [x] T012 [P] `src/modules/ledger/ledger.ts` + tests: débitos = créditos, saldo derivado, inmutabilidad (sin UPDATE/DELETE), reconstrucción de saldo desde cero
+- [x] T013 [P] Migración `0004_audit.sql` + `src/modules/audit/audit.ts` + tests: `audit_log` append-only, función `write_audit`, consultas por PH y por entidad
+- [x] T014 [P] `src/lib/idempotency.ts` + tests: clave compuesta, respuesta repetida, conflicto 409
+- [x] T015 Autenticación Supabase (`@supabase/ssr`): login, registro, recuperación, MFA TOTP para `admin`/`staff`/`board_member`, aceptación de invitaciones en `src/app/(auth)` y middleware de sesión/rol — base de auth, MFA TOTP, recuperación y protección de rutas; canje de invitación y enforcement MFA se cierran en US1
+- [x] T016 [P] Observabilidad: `src/lib/logger.ts` (pino con `community_id`, `request_id`, `actor_id`), helper de métricas y middleware de request-id — logger pino con redacción + helper de request-id; se conecta a los endpoints en US1+
+- [x] T017 [P] `supabase/seed.sql` + script `scripts/seed-demo.ts`: PH «Costa del Saber» (2 torres, 12 unidades, coeficientes que suman 10000, 3 personas con roles, 2 cargos y 1 pago de ejemplo) — usado por tests y demo
 
 **Checkpoint**: base multi-tenant, auth, dinero, libro mayor, auditoría e idempotencia probados. Ninguna historia puede empezar antes.
 

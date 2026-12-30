@@ -1,7 +1,10 @@
 name: CI
 
-# Fase 0: valida constitución, spec 001, research y documentos obligatorios.
-# Cuando exista la app, este workflow suma lint + typecheck + tests + RLS + e2e + security.
+# Gates de la Fase 1 — Fundaciones:
+#  1) spec + docs check (obligatorio en branch protection)
+#  2) quality: lint + typecheck + unit tests + build
+#  3) integration: Supabase local (migraciones + seed) → RLS, libro mayor y auditoría
+#  4) e2e smoke: Playwright sobre la app
 on:
   pull_request:
   push:
@@ -23,3 +26,80 @@ jobs:
         uses: actions/checkout@v7
       - name: Verify required docs and spec sections
         run: node scripts/check-docs.mjs
+
+  quality:
+    name: quality (lint + types + unit + build)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Unit tests (coverage thresholds)
+        run: npm test
+      - name: Build
+        run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+
+  integration:
+    name: integration (supabase rls + ledger)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: 3.8.0
+      - name: Start Supabase local stack (migrations + seed)
+        run: supabase start
+      - name: Export local Supabase credentials
+        run: |
+          supabase status -o json > /tmp/supabase-status.json
+          echo "SUPABASE_URL=$(jq -r '.API_URL' /tmp/supabase-status.json)" >> "$GITHUB_ENV"
+          echo "SUPABASE_ANON_KEY=$(jq -r '.ANON_KEY // .PUBLISHABLE_KEY' /tmp/supabase-status.json)" >> "$GITHUB_ENV"
+          echo "SUPABASE_SERVICE_ROLE_KEY=$(jq -r '.SERVICE_ROLE_KEY // .SECRET_KEY' /tmp/supabase-status.json)" >> "$GITHUB_ENV"
+          echo "RUN_INTEGRATION=1" >> "$GITHUB_ENV"
+      - name: Integration tests (RLS + ledger + audit)
+        run: npm run test:integration
+
+  e2e:
+    name: e2e smoke
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+      - name: Build
+        run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+      - name: E2E smoke
+        run: npm run test:e2e
+        env:
+          CI: '1'

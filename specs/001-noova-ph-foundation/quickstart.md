@@ -1,6 +1,6 @@
 # Quickstart — Noova PH (Fase 1)
 
-Guía para levantar el entorno, correr los gates y validar los flujos críticos. **Estado actual**: los comandos de la app se habilitan al completar T001–T006 (`tasks.md`); hoy solo corre `node scripts/check-docs.mjs`.
+Guía para levantar el entorno, correr los gates y validar los flujos críticos. **Estado actual**: Fundaciones (T001–T017) implementadas; la app Next.js y la base Supabase local ya se levantan con los comandos de abajo (Supabase local requiere Docker).
 
 ## Prerrequisitos
 

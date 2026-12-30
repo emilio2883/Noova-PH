@@ -1,0 +1,10 @@
+title = "Noova PH gitleaks config"
+# Extiende el ruleset por defecto de gitleaks y añade allowlists justificadas.
+[extend]
+useDefault = true
+
+# Evidencia REA capturada de bundles públicos de competidores (Munily): son
+# claves de script del frontend público, no credenciales de Noova PH.
+[[allowlists]]
+description = "Evidencia REA de bundles públicos de terceros (sin secretos propios)"
+paths = ["evidence/rea/"]
