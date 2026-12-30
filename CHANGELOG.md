@@ -4,6 +4,14 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [No publicado]
 
+### Añadido — Fase 1 · US2 · Cobrar la cuota mensual y el estado de cuenta (T025–T031)
+
+- **Dominio de facturación** (`src/modules/billing/`): `billing.ts` (períodos YYYY-MM, reparto por coeficiente con mayor residuo, Fondo para Imprevistos con tasa efectiva ≥ 1 %, cargos manuales), `late-fees.ts` (corte en `America/Panama`, tope legal 2000 bps, cargo único o prorrateo), `budget.ts` (presupuesto anual con fondo mínimo) y `statement.ts` (saldo inicial, movimientos y saldo final derivados del libro mayor).
+- **Migración `0006_billing.sql`**: `billing_periods`, `charges` (folio único `C-YYYYMM-nnnnn`), `charge_items`, `late_fee_runs`, `budgets`, `budget_lines`, `funds`; plan contable por defecto al crear la PH (1100/1010/4000/4010/4200/4300/5000); RPC `create_billing_period`, `issue_billing_period` (atómica, idempotente por período y proporcional al coeficiente), `create_manual_charges`, `run_late_fees` (idempotente por clave, sin capitalizar), `upsert_budget`; RLS por comunidad y por unidad.
+- **API**: `/api/communities/:id/billing-periods[/:periodId[/issue]]`, `/api/communities/:id/charges`, `/api/communities/:id/late-fees/run`, `/api/communities/:id/budget`, `/api/units/:unitId/statement` y `statement.pdf` (pdfkit), `/api/cron/late-fees` (Bearer `CRON_SECRET`).
+- **Pantallas**: `/admin/[community]/finanzas` (emitir facturación, recargos, cargo manual, presupuesto y fondo, períodos y cargos) y el espacio del residente (`/mi-espacio/[community]` con saldo por unidad y `/unidad/[unitId]` con estado de cuenta filtrable y descarga PDF).
+- **Tests**: 82 unitarios (cobertura del dominio ≥ 85 %), integración US2 contra Supabase local (saldo ↔ libro mayor, idempotencia, mora, presupuesto, RLS por unidad) y e2e US2 (facturación → cargo → mora → propietaria → estado de cuenta → PDF → solo lectura).
+
 ### Añadido — Fase 1 · US1 · Configurar la comunidad y su estructura (T018–T024)
 
 - **Dominio de comunidades** (`src/modules/communities/`): configuración de la PH con reglas de la Ley 284 (mora ≤ 20 %, Fondo para Imprevistos ≥ 1 %, vencimiento 1–28, USD/PAB), validación de unidades y coeficientes (10000 bps, tolerancia 0–500 bps), perfiles de rol y MFA.
