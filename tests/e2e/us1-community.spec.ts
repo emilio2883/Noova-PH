@@ -73,8 +73,15 @@ Torre B,B-102,80,25,,,`;
     await expect(inviteePage.getByRole('heading', { name: 'Hola residente' })).toBeVisible();
 
     // 4) La propietaria no puede administrar la estructura: la ve en solo lectura.
-    await inviteePage.goto(`/admin/${communityId}/estructura`);
-    await expect(inviteePage.getByText('solo lectura sobre la estructura')).toBeVisible();
+    const response = await inviteePage.goto(`/admin/${communityId}/estructura`);
+    const banner = inviteePage.getByText('solo lectura sobre la estructura');
+    if ((await banner.count()) === 0) {
+      const body = await inviteePage.locator('body').innerText();
+      console.log(
+        `[us1-debug] status=${response?.status()} url=${inviteePage.url()} body=${body.slice(0, 900)}`,
+      );
+    }
+    await expect(banner).toBeVisible();
     await expect(inviteePage.getByTestId('csv-input')).toHaveCount(0);
 
     await adminContext.close();

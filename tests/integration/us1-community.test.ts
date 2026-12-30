@@ -292,7 +292,10 @@ describeIf('US1 — comunidad, importación e invitaciones (Supabase local)', ()
       .from('memberships')
       .select('role')
       .eq('community_id', communityId);
-    expect(memberships.data).toEqual([{ role: 'owner' }]);
+    // RLS permite a cualquier miembro ver las membresías de su PH; la invitada
+    // debe figurar con rol owner (una sola vez por persona/rol).
+    expect(memberships.data).toContainEqual({ role: 'owner' });
+    expect((memberships.data ?? []).filter((row) => row.role === 'owner')).toHaveLength(2);
     const relations = await inviteeClient
       .from('unit_relations')
       .select('unit_id, kind')
