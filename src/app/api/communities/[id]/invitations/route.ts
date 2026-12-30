@@ -3,6 +3,7 @@ import {
   apiError,
   errorResponse,
   jsonOk,
+  publicOrigin,
   readJsonBody,
   requireApiContext,
 } from '@/lib/api/http';
@@ -72,12 +73,11 @@ export async function POST(request: Request, { params }: RouteParams) {
       return errorResponse(error);
     }
 
-    const origin = (process.env.APP_URL ?? new URL(request.url).origin).replace(/\/$/, '');
     return jsonOk(
       {
         invitation: data,
         token,
-        url: `${origin}/aceptar-invitacion/${token}`,
+        url: `${publicOrigin(request)}/aceptar-invitacion/${token}`,
       },
       requestId,
       201,

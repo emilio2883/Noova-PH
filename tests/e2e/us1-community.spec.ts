@@ -73,34 +73,11 @@ Torre B,B-102,80,25,,,`;
     await expect(inviteePage.getByRole('heading', { name: 'Hola residente' })).toBeVisible();
 
     // 4) La propietaria no puede administrar la estructura: la ve en solo lectura.
-    const describeCookies = async (context: typeof inviteeContext) =>
-      (await context.cookies()).map((c) => `${c.name}@${c.domain}${c.path} secure=${c.secure} sameSite=${c.sameSite} len=${c.value.length}`);
-    console.log('[us1-debug] invitee cookies detail:', (await describeCookies(inviteeContext)).join(' | '));
-    console.log('[us1-debug] admin cookies detail:', (await describeCookies(adminContext)).join(' | '));
-    console.log(
-      '[us1-debug] document.cookie:',
-      await inviteePage.evaluate(() => document.cookie.slice(0, 200)),
-    );
-    inviteePage.on('request', (req) => {
-      if (req.url().includes(`/admin/${communityId}/estructura`)) {
-        console.log(
-          `[us1-debug] goto request headers cookie=${(req.headers()['cookie'] ?? '(none)').slice(0, 160)}`,
-        );
-      }
-    });
-    const apiStatus = await inviteePage.evaluate(async (id) => {
-      const res = await fetch(`/api/communities/${id}`);
-      return res.status;
-    }, communityId);
-    console.log(`[us1-debug] before goto: apiStatus=${apiStatus}`);
-    const response = await inviteePage.goto(`/admin/${communityId}/estructura`);
+    //    Navegamos con el mismo origen de la página (el enlace de invitación puede
+    //    venir con el host que resolvió el servidor, p. ej. localhost vs 127.0.0.1).
+    const inviteeOrigin = new URL(inviteePage.url()).origin;
+    await inviteePage.goto(`${inviteeOrigin}/admin/${communityId}/estructura`);
     const banner = inviteePage.getByText('solo lectura sobre la estructura');
-    if ((await banner.count()) === 0) {
-      const body = await inviteePage.locator('body').innerText();
-      console.log(
-        `[us1-debug] status=${response?.status()} url=${inviteePage.url()} body=${body.slice(0, 900)}`,
-      );
-    }
     await expect(banner).toBeVisible();
     await expect(inviteePage.getByTestId('csv-input')).toHaveCount(0);
 

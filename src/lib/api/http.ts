@@ -87,6 +87,22 @@ export function jsonOk<T>(body: T, requestId: string, status = 200): NextRespons
   return NextResponse.json(body, { status, headers: { 'x-request-id': requestId } });
 }
 
+/**
+ * Origen público de la app para construir enlaces absolutos (p. ej. invitaciones).
+ * Prefiere APP_URL; si no existe, usa el header Host (Next dev puede reconstruir
+ * request.url con `localhost` aunque el navegador esté en 127.0.0.1).
+ */
+export function publicOrigin(request: Request): string {
+  const configured = process.env.APP_URL;
+  if (configured) return configured.replace(/\/$/, '');
+  const host = request.headers.get('host');
+  if (host) {
+    const proto = request.headers.get('x-forwarded-proto') ?? 'http';
+    return `${proto}://${host}`;
+  }
+  return new URL(request.url).origin;
+}
+
 type DbErrorLike = { message?: string; code?: string | null } | null | undefined;
 
 export interface ClassifiedError {

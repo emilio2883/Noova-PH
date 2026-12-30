@@ -39,20 +39,10 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
 
   const {
     data: { user },
-    error: userError,
   } = await supabase.auth.getUser();
 
-  if (userError) {
-    console.warn('[proxy] getUser error', pathname, userError.status, userError.message);
-  }
-
   if (!user && isProtected) {
-    console.warn(
-      '[proxy] sin sesión → /login',
-      pathname,
-      'cookies:',
-      request.cookies.getAll().map((cookie) => cookie.name).join(','),
-    );
+    console.warn('[proxy] acceso sin sesión → /login', pathname);
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = '/login';
     redirectUrl.search = `?next=${encodeURIComponent(pathname + search)}`;
