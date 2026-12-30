@@ -32,6 +32,11 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
     },
   });
 
+  const { pathname, search } = request.nextUrl;
+  const isProtected = PROTECTED_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
+
   const {
     data: { user },
     error: userError,
@@ -40,11 +45,6 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
   if (userError) {
     console.warn('[proxy] getUser error', pathname, userError.status, userError.message);
   }
-
-  const { pathname, search } = request.nextUrl;
-  const isProtected = PROTECTED_PREFIXES.some(
-    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
-  );
 
   if (!user && isProtected) {
     console.warn(
