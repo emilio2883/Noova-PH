@@ -42,6 +42,7 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
   );
 
   if (!user && isProtected) {
+    console.warn('[proxy] sin sesión → /login', pathname);
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = '/login';
     redirectUrl.search = `?next=${encodeURIComponent(pathname + search)}`;

@@ -39,7 +39,10 @@ export default async function StructurePage({
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) redirect(`/login?next=${encodeURIComponent(`/admin/${community}/estructura`)}`);
+  if (!user) {
+    console.warn('[estructura] sin usuario en página → /login');
+    redirect(`/login?next=${encodeURIComponent(`/admin/${community}/estructura`)}`);
+  }
 
   const role = await getCommunityRole(supabase, user.id, community);
   if (!role) notFound();

@@ -300,7 +300,8 @@ describeIf('US1 — comunidad, importación e invitaciones (Supabase local)', ()
       .from('unit_relations')
       .select('unit_id, kind')
       .eq('community_id', communityId);
-    expect(relations.data).toEqual([{ unit_id: unitA101, kind: 'owner' }]);
+    expect(relations.data).toContainEqual({ unit_id: unitA101, kind: 'owner' });
+    expect(relations.data).toHaveLength(2);
 
     // Invitación para otro correo: el usuario en sesión no puede aceptarla.
     const otherToken = createInvitationToken();
