@@ -34,7 +34,12 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
 
   const {
     data: { user },
+    error: userError,
   } = await supabase.auth.getUser();
+
+  if (userError) {
+    console.warn('[proxy] getUser error', pathname, userError.status, userError.message);
+  }
 
   const { pathname, search } = request.nextUrl;
   const isProtected = PROTECTED_PREFIXES.some(
@@ -42,7 +47,12 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
   );
 
   if (!user && isProtected) {
-    console.warn('[proxy] sin sesión → /login', pathname);
+    console.warn(
+      '[proxy] sin sesión → /login',
+      pathname,
+      'cookies:',
+      request.cookies.getAll().map((cookie) => cookie.name).join(','),
+    );
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = '/login';
     redirectUrl.search = `?next=${encodeURIComponent(pathname + search)}`;
