@@ -4,6 +4,16 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [No publicado]
 
+### Añadido — Fase 1 · US1 · Configurar la comunidad y su estructura (T018–T024)
+
+- **Dominio de comunidades** (`src/modules/communities/`): configuración de la PH con reglas de la Ley 284 (mora ≤ 20 %, Fondo para Imprevistos ≥ 1 %, vencimiento 1–28, USD/PAB), validación de unidades y coeficientes (10000 bps, tolerancia 0–500 bps), perfiles de rol y MFA.
+- **Importador CSV** (`import.ts`): parser RFC 4180, encabezados con alias/acentos, porcentajes a bps sin float, errores por fila con línea, detección de duplicados y resumen con suma de coeficientes.
+- **Invitaciones**: token aleatorio de 256 bits (solo se guarda SHA-256), expiración 7 días, vista previa pública enmascarada, aceptación con términos y vínculo automático persona ↔ membresía ↔ unidad.
+- **Migración `0005_us1_community.sql`**: `create_community_for_current_user` ampliado, `get_invitation_by_token`, `accept_invitation` e `import_community_rows` (atómica, con validación de suma 100 %, duplicados y permisos).
+- **API HTTP** (`/api/communities`, `/towers`, `/units`, `/units/import`, `/people`, `/invitations`, `/memberships/:id`, `/api/invitations/:token[/accept]`) con errores del contrato (`{ error: { code, message, details } }`) y `x-request-id`.
+- **Pantallas**: onboarding de PH, gestión de estructura (torres/unidades + importación CSV con vista previa), personas e invitaciones, aceptación de invitación con registro, MFA con challenge AAL2 y enforcement en el proxy.
+- **Tests**: 60 unitarios (cobertura global 97,8 % líneas), integración US1 contra Supabase local y e2e US1 con dos contextos de navegador (admin → CSV → invitación → propietaria en solo lectura).
+
 ### Añadido — Fase 1 · Fundaciones (T001–T017)
 
 - **App Next.js 16** (App Router) con TypeScript estricto, Tailwind CSS 4 y tokens de la marca Noova.

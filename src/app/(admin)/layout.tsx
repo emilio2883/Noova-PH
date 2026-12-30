@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-
-const nav = ['Dashboard', 'Unidades', 'Finanzas', 'Pagos y cobros', 'PQRS', 'Agentes'];
+import { AdminNav } from '@/components/admin-nav';
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
   return (
@@ -11,24 +10,11 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           Noova<span className="text-primary">.</span>
           <span className="ml-2 font-mono text-[9px] uppercase tracking-[0.14em] text-muted">PH</span>
         </Link>
-        <nav className="mt-7 flex flex-col gap-1 text-sm" aria-label="Navegación principal">
-          {nav.map((item, index) => (
-            <span
-              key={item}
-              className={
-                index === 0
-                  ? 'rounded-md bg-primary/10 px-3 py-2 font-semibold text-foreground'
-                  : 'rounded-md px-3 py-2 text-muted'
-              }
-            >
-              {item}
-            </span>
-          ))}
-        </nav>
+        <AdminNav />
         <p className="mt-auto px-2 text-[11px] leading-relaxed text-muted">
-          Fundaciones · Fase 1
+          Fase 1 · US1
           <br />
-          Los módulos se habilitan historia por historia.
+          Estructura, personas e invitaciones.
         </p>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">

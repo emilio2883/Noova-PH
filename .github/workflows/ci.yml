@@ -81,7 +81,7 @@ jobs:
         run: npm run test:integration
 
   e2e:
-    name: e2e smoke
+    name: e2e (smoke + us1)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -93,13 +93,26 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: 3.8.0
+      - name: Start Supabase local stack (migrations + seed)
+        run: supabase start
+      - name: Export local Supabase credentials
+        run: |
+          supabase status -o json > /tmp/supabase-status.json
+          API_URL=$(jq -r '.API_URL' /tmp/supabase-status.json)
+          ANON_KEY=$(jq -r '.ANON_KEY // .PUBLISHABLE_KEY' /tmp/supabase-status.json)
+          echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL" >> "$GITHUB_ENV"
+          echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$ANON_KEY" >> "$GITHUB_ENV"
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
       - name: Build
         run: npm run build
         env:
           NEXT_TELEMETRY_DISABLED: '1'
-      - name: E2E smoke
+      - name: E2E (smoke + US1 community)
         run: npm run test:e2e
         env:
           CI: '1'

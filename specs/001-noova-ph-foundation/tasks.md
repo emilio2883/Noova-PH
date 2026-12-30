@@ -43,8 +43,8 @@ description: "Tasks for Noova PH Fase 1 (núcleo, pagos y copiloto agéntico)"
 - [x] T012 [P] `src/modules/ledger/ledger.ts` + tests: débitos = créditos, saldo derivado, inmutabilidad (sin UPDATE/DELETE), reconstrucción de saldo desde cero
 - [x] T013 [P] Migración `0004_audit.sql` + `src/modules/audit/audit.ts` + tests: `audit_log` append-only, función `write_audit`, consultas por PH y por entidad
 - [x] T014 [P] `src/lib/idempotency.ts` + tests: clave compuesta, respuesta repetida, conflicto 409
-- [x] T015 Autenticación Supabase (`@supabase/ssr`): login, registro, recuperación, MFA TOTP para `admin`/`staff`/`board_member`, aceptación de invitaciones en `src/app/(auth)` y middleware de sesión/rol — base de auth, MFA TOTP, recuperación y protección de rutas; canje de invitación y enforcement MFA se cierran en US1
-- [x] T016 [P] Observabilidad: `src/lib/logger.ts` (pino con `community_id`, `request_id`, `actor_id`), helper de métricas y middleware de request-id — logger pino con redacción + helper de request-id; se conecta a los endpoints en US1+
+- [x] T015 Autenticación Supabase (`@supabase/ssr`): login, registro, recuperación, MFA TOTP (inscripción + challenge AAL2) para `admin`/`staff`/`board_member`, aceptación de invitaciones en `src/app/(auth)` y proxy de sesión/rol con enforcement de MFA
+- [x] T016 [P] Observabilidad: `src/lib/logger.ts` (pino con `community_id`, `request_id`, `actor_id`), helper de request-id y `x-request-id` en todas las rutas de US1 (`src/lib/api/http.ts`)
 - [x] T017 [P] `supabase/seed.sql` + script `scripts/seed-demo.ts`: PH «Costa del Saber» (2 torres, 12 unidades, coeficientes que suman 10000, 3 personas con roles, 2 cargos y 1 pago de ejemplo) — usado por tests y demo
 
 **Checkpoint**: base multi-tenant, auth, dinero, libro mayor, auditoría e idempotencia probados. Ninguna historia puede empezar antes.
@@ -56,13 +56,13 @@ description: "Tasks for Noova PH Fase 1 (núcleo, pagos y copiloto agéntico)"
 **Goal**: una administradora crea su PH, carga torres/unidades/coeficientes, importa propietarios e invita residentes.
 **Independent Test**: crear PH de 4 unidades, importar CSV, invitar 2 usuarios y verificar accesos y aislamiento.
 
-- [ ] T018 [P] [US1] Tests unitarios de validación de CSV y suma de coeficientes (`tests/unit/community-import.test.ts`) — escribir primero y ver fallar
-- [ ] T019 [US1] Servicio `src/modules/communities/communities.ts`: crear/editar PH, torres, unidades, validación de coeficientes (10000 bps) y configuración (`due_day`, `late_fee_bps`, `reserve_rate_bps`, moneda)
-- [ ] T020 [P] [US1] Servicio `src/modules/communities/members.ts`: personas, membresías, relaciones unidad-persona (propietario/inquilino con `share_bps`), invitaciones con token hasheado y expiración
-- [ ] T021 [US1] Importador CSV `src/modules/communities/import.ts` + route handler `src/app/api/communities/[id]/units/import/route.ts` (preview, errores por fila, confirmación)
-- [ ] T022 [US1] Pantallas admin: onboarding de PH, torres/unidades, importación CSV, personas e invitaciones en `src/app/(admin)/[community]/`
-- [ ] T023 [P] [US1] Pantalla de aceptación de invitación y registro en `src/app/(auth)/aceptar-invitacion/[token]/page.tsx`
-- [ ] T024 [US1] e2e `tests/e2e/us1-community.spec.ts`: onboarding, CSV, invitación, verificación de roles y bloqueo entre PH
+- [x] T018 [P] [US1] Tests unitarios de validación de CSV y suma de coeficientes (`tests/unit/community-import.test.ts`) — escribir primero y ver fallar — `tests/unit/community-import.test.ts`, `community-domain.test.ts`, `community-members.test.ts`
+- [x] T019 [US1] Servicio `src/modules/communities/communities.ts`: crear/editar PH, torres, unidades, validación de coeficientes (10000 bps) y configuración (`due_day`, `late_fee_bps`, `reserve_rate_bps`, moneda)
+- [x] T020 [P] [US1] Servicio `src/modules/communities/members.ts`: personas, membresías, relaciones unidad-persona (propietario/inquilino con `share_bps`), invitaciones con token hasheado y expiración — tokens de 256 bits, hash SHA-256, expiración 7 días y RPC `accept_invitation`/`get_invitation_by_token` (0005)
+- [x] T021 [US1] Importador CSV `src/modules/communities/import.ts` + route handler `src/app/api/communities/[id]/units/import/route.ts` (preview, errores por fila, confirmación) — RPC atómica `import_community_rows` con validación de suma 100 % y duplicados
+- [x] T022 [US1] Pantallas admin: onboarding de PH, torres/unidades, importación CSV, personas e invitaciones en `src/app/(admin)/[community]/` — `/admin/onboarding`, `/admin/[community]/estructura`, `/admin/[community]/personas`
+- [x] T023 [P] [US1] Pantalla de aceptación de invitación y registro en `src/app/(auth)/aceptar-invitacion/[token]/page.tsx`
+- [x] T024 [US1] e2e `tests/e2e/us1-community.spec.ts`: onboarding, CSV, invitación, verificación de roles y bloqueo entre PH — cubre también la integración US1 en `tests/integration/us1-community.test.ts`
 
 **Checkpoint**: US1 demostrable de forma independiente.
 

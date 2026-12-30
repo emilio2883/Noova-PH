@@ -41,7 +41,8 @@ export function RegisterForm() {
         return;
       }
       if (data.session) {
-        router.push('/admin');
+        const next = new URLSearchParams(window.location.search).get('next') ?? '/admin';
+        router.push(next.startsWith('/') ? next : '/admin');
         router.refresh();
       } else {
         setMessage('Revisa tu correo para confirmar la cuenta y luego inicia sesión.');
