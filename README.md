@@ -2,7 +2,7 @@
 
 **El sistema operativo para comunidades residenciales.** Plataforma SaaS multi-tenant para administrar propiedad horizontal (PH) en Panamá y Latinoamérica: administración, hub de pagos, facturación, comunidad, seguridad, marketplace y agentes de IA que ejecutan trabajo real. Forma parte de **Noova Group**.
 
-> **Estado**: **Fase 1 — Fundaciones (T001–T017), US1 · Comunidad (T018–T024), US2 · Facturación (T025–T031), US3 · Pagos (T032–T040), US4 · Panel (T041–T045) y US5/US6 · Agentes (T046–T057) implementadas.** App Next.js 16 + TypeScript estricto, Supabase con migraciones `0001`–`0009` (tenancy, RLS, libro mayor, auditoría, comunidad, facturación/mora/presupuesto, pagos/webhooks/recibos/conciliación, KPIs, agentes/RAG/pgvector), panel con drill-down y export CSV, vista de junta y auditoría, asistente de residentes (PWA + WhatsApp con OTP) y copiloto admin con 13 herramientas, aprobaciones humanas y medición de créditos de IA, PSP tras interfaz `PaymentProvider` (Mock, Yappy, PagueloFácil), recibos PDF, auth con MFA y CI de 5 jobs. Siguiente hito: fase P2 (PQRS, reservas con pago, comunicados, facturación fiscal PAC).
+> **Estado**: **Fase 1 — Fundaciones (T001–T017), US1 · Comunidad (T018–T024), US2 · Facturación (T025–T031), US3 · Pagos (T032–T040), US4 · Panel (T041–T045), US5/US6 · Agentes (T046–T057) y P2 · US7–US10 (T058–T063) implementadas.** App Next.js 16 + TypeScript estricto, Supabase con migraciones `0001`–`0010` (tenancy, RLS, libro mayor, auditoría, comunidad, facturación/mora/presupuesto, pagos/webhooks/recibos/conciliación, KPIs, agentes/RAG/pgvector, operación P2), panel con drill-down y export CSV, vista de junta y auditoría, asistente de residentes (PWA + WhatsApp con OTP) y copiloto admin con 13 herramientas, aprobaciones humanas y medición de créditos de IA, PSP tras interfaz `PaymentProvider` (Mock, Yappy, PagueloFácil), recibos PDF, PQRS con SLA y encuesta de satisfacción, reservas de áreas comunes con tarifa/pago/cancelación, comunicados con acuse por torre y eventos con RSVP, facturación electrónica (PAC simulado/HTTP, XML/PDF, notas de crédito), auth con MFA y CI de 5 jobs. Siguiente hito: fase de pulido y piloto (T064–T068: accesibilidad, revisión de seguridad, documentación, convergencia y validación con PH piloto).
 
 ## Qué resuelve
 
@@ -10,7 +10,8 @@
 - **Cobrar**: cuotas ordinarias/extraordinarias, fondo para imprevistos, mora legal (≤ 20 %), pagos en línea, conciliación y estado de cuenta.
 - **Atender**: asistente 24/7 por WhatsApp y PWA para residentes; copiloto para administradores que carga gastos, consulta mora y redacta comunicados con aprobación humana.
 - **Transparentar**: panel para administrador y junta directiva, trazable al libro mayor; auditoría de cada acción de humanos y agentes.
-- **Crecer** (fases posteriores): PQRS, reservas, comunicados, facturación electrónica DGI, seguridad/visitantes, alquileres, marketplace, comercio local y fidelización.
+- **Atender la operación**: PQRS con SLA y encuesta de satisfacción, reservas de áreas comunes con pago en línea y cancelación con devolución, comunicados con acuse de lectura por torre, eventos con RSVP y facturación electrónica (PAC/SFEP-DGI).
+- **Crecer** (fases posteriores): seguridad/visitantes, alquileres, marketplace, comercio local y fidelización.
 
 ## Stack (ADR-0001 aceptado)
 
@@ -36,7 +37,7 @@ src/
   proxy.ts                      # sesión Supabase + protección de rutas
 supabase/
   config.toml
-  migrations/0001_tenancy.sql · 0002_rls.sql · 0003_ledger.sql · 0004_audit.sql
+  migrations/0001_tenancy.sql … 0010_ops.sql (10 migraciones)
   seed.sql                      # PH Costa del Saber (2 torres, 12 unidades, cargos y pago)
 tests/
   unit/                         # money, idempotency, ledger, audit (Vitest)
@@ -68,12 +69,13 @@ npm run lint
 npm run typecheck
 
 # Tests
-npm test               # unitarios + cobertura (money, idempotencia, ledger, auditoría)
+npm test               # unitarios + cobertura (dominio puro: money, ledger, billing, payments, agents, ops, fiscal)
+npm run test:evals     # set dorado de agentes (determinista con MockLlmClient)
 npm run test:e2e       # Playwright (levanta la app en :3100)
 
 # Base de datos local (requiere Docker + Supabase CLI)
 npm run db:start
-npm run db:reset       # aplica migraciones 0001–0004 + seed
+npm run db:reset       # aplica migraciones 0001–0010 + seed
 npm run db:seed        # o aplica supabase/seed.sql contra DATABASE_URL
 npm run test:integration   # RLS + libro mayor + auditoría (RUN_INTEGRATION=1)
 

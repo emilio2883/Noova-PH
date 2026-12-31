@@ -169,6 +169,36 @@ export default async function ResidentHomePage({
           Abrir asistente →
         </Link>
       </Card>
+
+      <Card className="mt-4">
+        <CardTitle>Trámites de la comunidad</CardTitle>
+        <CardDescription>
+          Reporta PQRS con SLA, reserva áreas comunes y revisa comunicados y eventos.
+        </CardDescription>
+        <div className="mt-3 flex flex-wrap gap-4 text-sm">
+          <Link
+            href={`/mi-espacio/${community}/pqrs`}
+            className="font-semibold text-primary hover:underline"
+            data-testid="resident-pqrs-link"
+          >
+            PQRS →
+          </Link>
+          <Link
+            href={`/mi-espacio/${community}/reservas`}
+            className="font-semibold text-primary hover:underline"
+            data-testid="resident-reservations-link"
+          >
+            Reservas →
+          </Link>
+          <Link
+            href={`/mi-espacio/${community}/comunicados`}
+            className="font-semibold text-primary hover:underline"
+            data-testid="resident-announcements-link"
+          >
+            Comunicados y eventos →
+          </Link>
+        </div>
+      </Card>
     </main>
   );
 }

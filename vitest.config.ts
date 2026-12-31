@@ -25,6 +25,8 @@ export default defineConfig({
         'src/modules/agents/**/*.ts',
         'src/modules/notifications/**/*.ts',
         'src/modules/saas/**/*.ts',
+        'src/modules/ops/**/*.ts',
+        'src/modules/fiscal/**/*.ts',
       ],
       thresholds: {
         lines: 85,

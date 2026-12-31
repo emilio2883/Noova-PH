@@ -143,12 +143,12 @@ description: "Tasks for Noova PH Fase 1 (núcleo, pagos y copiloto agéntico)"
 
 ## Phase 8: US7–US10 (P2, después del núcleo)
 
-- [ ] T058 [US7] Migración `0008_ops.sql` (`tickets`, `ticket_events`, `amenities`, `reservations`, `announcements`, `announcement_reads`, `events`, `event_rsvps`, `notifications`) + RLS
-- [ ] T059 [P] [US7] PQRS: servicio, SLA por categoría, asignación, notificaciones, encuesta de satisfacción; UI admin/residente; tests
-- [ ] T060 [P] [US8] Reservas: reglas, exclusión de solapamiento, tarifa, intento de pago y confirmación por webhook; UI calendario; tests
-- [ ] T061 [P] [US9] Comunicados y eventos: publicación, acuse de lectura, confirmación de asistencia, push/WhatsApp; UI; tests
-- [ ] T062 [US10] Facturación electrónica: migración `fiscal_invoices`, adaptador PAC (feature flag), emisión/autorización/nota de crédito, PDF/XML, tests de contrato con fixture
-- [ ] T063 e2e de P2 (ticket, reserva con pago, comunicado con lectura)
+- [x] T058 [US7] Migración `0010_ops.sql` (PQRS con `tickets`/`ticket_events`/SLA/encuesta, `amenities`/`reservations` con reglas y cargo, `announcements`/`announcement_reads`, `events`/`event_rsvps`, `notifications`, `fiscal_settings`/`fiscal_invoices`) + RLS
+- [x] T059 [P] [US7] PQRS: servicio, SLA por categoría, asignación, notificaciones, encuesta de satisfacción; UI admin/residente; tests
+- [x] T060 [P] [US8] Reservas: reglas, exclusión de solapamiento, tarifa, intento de pago y confirmación por webhook; UI calendario; tests
+- [x] T061 [P] [US9] Comunicados y eventos: publicación, acuse de lectura, confirmación de asistencia, push/WhatsApp; UI; tests
+- [x] T062 [US10] Facturación electrónica: migración `fiscal_invoices`, adaptador PAC (feature flag), emisión/autorización/nota de crédito, PDF/XML, tests de contrato con fixture
+- [x] T063 e2e de P2 (ticket, reserva con pago, comunicado con lectura)
 
 ---
 
