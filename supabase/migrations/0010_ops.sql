@@ -311,7 +311,7 @@ begin
   if (v_ticket.status = 'open' and p_status in ('in_progress', 'resolved'))
     or (v_ticket.status = 'in_progress' and p_status in ('open', 'resolved'))
     or (v_ticket.status = 'resolved' and p_status in ('in_progress', 'closed'))
-    or (v_ticket.status = 'closed' and p_status in ('open',))
+    or (v_ticket.status = 'closed' and p_status = 'open')
     or v_ticket.status = p_status
   then
     null;
