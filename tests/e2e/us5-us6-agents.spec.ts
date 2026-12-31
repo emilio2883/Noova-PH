@@ -102,7 +102,7 @@ Torre A,A-101,95.50,100,Ana Propietaria,${ownerEmail},+507 6000-1234`;
     await expect(lastReply()).toContainText('La unidad A-101 tiene un saldo de US$ 101.00');
     await expect(lastReply()).toContainText('Próximo vencimiento');
 
-    await chatInput.fill('¿Qué dice el reglamento sobre cuántas horas de anticipación necesito para reservar el salón de eventos?');
+    await chatInput.fill('¿Qué dice el reglamento sobre cuántas horas de anticipación se necesitan para el salón de eventos?');
     await chatSend.click();
     await expect(lastReply()).toContainText('Fuente: Reglamento de Copropiedad, v1, pág. 2');
     await expect(lastReply()).toContainText('Artículo 12');
