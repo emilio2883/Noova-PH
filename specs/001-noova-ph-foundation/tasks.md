@@ -90,15 +90,15 @@ description: "Tasks for Noova PH Fase 1 (núcleo, pagos y copiloto agéntico)"
 **Goal**: pagar con Yappy/ACH/tarjeta vía PSP local, webhook idempotente, aplicación FIFO, recibo, conciliación.
 **Independent Test**: pagar un enlace en sandbox, recibir el webhook dos veces y verificar un solo pago y saldo actualizado.
 
-- [ ] T032 [P] [US3] Interfaz `PaymentProvider` + `MockProvider` + tests de contrato (`tests/contracts/payment-provider.test.ts`)
-- [ ] T033 [US3] Adaptador Yappy Comercial `src/modules/payments/providers/yappy.ts` con fixtures y contract tests (crear intento, parsear webhook, firma, refund)
-- [ ] T034 [P] [US3] Adaptador PSP tarjetas/ACH (PagueloFácil o Tilopay, detrás de la misma interfaz) con fixtures y contract tests
-- [ ] T035 [US3] Migración `0006_payments.sql` (`payment_intents`, `payments`, `payment_allocations`, `psp_events`, `receipts`, `bank_statements`, `bank_transactions`) + RLS; RPC `apply_payment` (pago + asignaciones + asientos + recibo, idempotente)
-- [ ] T036 [US3] Servicio `src/modules/payments/payments.ts`: crear intento, checkout con comisión visible, aplicar pago, reembolsar, recibo PDF; `src/app/api/payments/...` y webhook `src/app/api/webhooks/psp/[provider]/route.ts`
-- [ ] T037 [P] [US3] Aplicación FIFO y saldo a favor (`src/modules/payments/allocation.ts`) + tests (pago parcial, exceso, cargo futuro)
-- [ ] T038 [P] [US3] Importación de extracto y conciliación asistida (`src/modules/payments/reconcile.ts`) + tests con CSV de ejemplo
-- [ ] T039 [US3] Pantallas: pagar (residente), detalle de pago, conciliación (admin), recibo
-- [ ] T040 [US3] Tests de integración: webhook duplicado, fuera de orden, monto distinto, firma inválida; e2e `tests/e2e/us3-pay.spec.ts` con MockProvider
+- [x] T032 [P] [US3] Interfaz `PaymentProvider` + `MockProvider` + tests de contrato (`tests/contracts/payment-provider.test.ts`)
+- [x] T033 [US3] Adaptador Yappy Comercial `src/modules/payments/providers/yappy.ts` con fixtures y contract tests (crear intento, parsear webhook, firma, refund)
+- [x] T034 [P] [US3] Adaptador PSP tarjetas/ACH (`paguelofacil.ts` detrás de la misma interfaz) con fixtures y contract tests
+- [x] T035 [US3] Migración `0007_payments.sql` (`payment_intents`, `payments`, `payment_allocations`, `psp_events`, `receipts`, `bank_statements`, `bank_transactions`) + RLS; RPC `apply_payment` (pago + asignaciones FIFO + asientos + recibo, idempotente)
+- [x] T036 [US3] Pagos: `fees.ts` (comisión visible), `providers/registry.ts`, API `/api/payments/...` (intentos, simular mock, manual, reembolso, lista), webhook `src/app/api/webhooks/psp/[provider]/route.ts` con bitácora `psp_events`, recibo PDF `/api/receipts/[id].pdf` y job de conciliación
+- [x] T037 [P] [US3] Aplicación FIFO y saldo a favor (`src/modules/payments/allocation.ts`) + tests (pago parcial, exceso, cargo futuro)
+- [x] T038 [P] [US3] Importación de extracto y conciliación asistida (`src/modules/payments/reconcile.ts`) + tests con CSV de ejemplo
+- [x] T039 [US3] Pantallas: pagar (`/mi-espacio/[community]/pagar/[unitId]`), detalle de pago/checkout (`/pagar/[intentId]`), conciliación (`/admin/[community]/conciliacion`), recibo (PDF)
+- [x] T040 [US3] Tests de integración `tests/integration/us3-payments.test.ts` (webhook duplicado, monto distinto, FIFO, reembolso, conciliación, RLS); e2e `tests/e2e/us3-pay.spec.ts` con MockProvider
 
 **Checkpoint**: US3 demostrable en sandbox; ningún webhook duplicado crea doble pago.
 

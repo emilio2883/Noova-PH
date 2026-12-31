@@ -34,6 +34,9 @@ export default async function DashboardPage({
         <a href={`/admin/${community}/finanzas`} className="font-semibold text-primary hover:underline">
           Finanzas y facturación →
         </a>
+        <a href={`/admin/${community}/conciliacion`} className="font-semibold text-primary hover:underline">
+          Conciliación bancaria →
+        </a>
       </div>
 
       <dl className="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

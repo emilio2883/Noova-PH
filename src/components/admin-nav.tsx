@@ -9,6 +9,7 @@ const ITEMS = [
   { segment: 'estructura', label: 'Estructura' },
   { segment: 'personas', label: 'Personas e invitaciones' },
   { segment: 'finanzas', label: 'Finanzas y facturación' },
+  { segment: 'conciliacion', label: 'Conciliación bancaria' },
 ] as const;
 
 export function AdminNav() {
