@@ -2,7 +2,7 @@
 
 **El sistema operativo para comunidades residenciales.** Plataforma SaaS multi-tenant para administrar propiedad horizontal (PH) en Panamá y Latinoamérica: administración, hub de pagos, facturación, comunidad, seguridad, marketplace y agentes de IA que ejecutan trabajo real. Forma parte de **Noova Group**.
 
-> **Estado**: **Fase 1 — Fundaciones (T001–T017) y US1 · Comunidad (T018–T024) implementadas.** App Next.js 16 + TypeScript estricto, Supabase con migraciones `0001`–`0005` (tenancy, RLS, libro mayor, auditoría, alta/importación/invitaciones), dominio de dinero/libro mayor/comunidades con tests, auth con MFA y CI de 4 jobs. Siguiente hito: US2 (cuotas, fondo y estado de cuenta).
+> **Estado**: **Fase 1 — Fundaciones (T001–T017), US1 · Comunidad (T018–T024) y US2 · Facturación (T025–T031) implementadas.** App Next.js 16 + TypeScript estricto, Supabase con migraciones `0001`–`0006` (tenancy, RLS, libro mayor, auditoría, alta/importación/invitaciones, facturación/mora/presupuesto), dominio de dinero/libro mayor/comunidades/facturación con tests, estado de cuenta con PDF, auth con MFA y CI de 5 jobs. Siguiente hito: US3 (pagos y conciliación).
 
 ## Qué resuelve
 

@@ -1,6 +1,6 @@
 # Quickstart — Noova PH (Fase 1)
 
-Guía para levantar el entorno, correr los gates y validar los flujos críticos. **Estado actual**: Fundaciones (T001–T017) y US1 · Comunidad (T018–T024) implementadas; la app Next.js y la base Supabase local se levantan con los comandos de abajo (Supabase local requiere Docker).
+Guía para levantar el entorno, correr los gates y validar los flujos críticos. **Estado actual**: Fundaciones (T001–T017), US1 · Comunidad (T018–T024) y US2 · Facturación (T025–T031) implementadas; la app Next.js y la base Supabase local se levantan con los comandos de abajo (Supabase local requiere Docker). Para el cron de mora, define `CRON_SECRET` y llama `POST /api/cron/late-fees` con `Authorization: Bearer <CRON_SECRET>`.
 
 ## Prerrequisitos
 

@@ -20,6 +20,7 @@ export default defineConfig({
         'src/modules/ledger/**/*.ts',
         'src/modules/audit/**/*.ts',
         'src/modules/communities/**/*.ts',
+        'src/modules/billing/**/*.ts',
       ],
       thresholds: {
         lines: 85,

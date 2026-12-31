@@ -8,6 +8,7 @@ const ITEMS = [
   { segment: 'dashboard', label: 'Dashboard' },
   { segment: 'estructura', label: 'Estructura' },
   { segment: 'personas', label: 'Personas e invitaciones' },
+  { segment: 'finanzas', label: 'Finanzas y facturación' },
 ] as const;
 
 export function AdminNav() {

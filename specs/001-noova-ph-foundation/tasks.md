@@ -73,13 +73,13 @@ description: "Tasks for Noova PH Fase 1 (núcleo, pagos y copiloto agéntico)"
 **Goal**: facturación mensual idempotente, mora con tope 20 %, fondo ≥ 1 %, estado de cuenta PDF.
 **Independent Test**: facturar 4 unidades con coeficientes distintos, aplicar pago parcial y verificar saldo contra libro mayor.
 
-- [ ] T025 [P] [US2] Tests unitarios `tests/unit/billing.test.ts`: reparto por coeficiente, ajuste de centavos, idempotencia por período, mora con tope 2000 bps, fondo mínimo 100 bps
-- [ ] T026 [US2] Migración `0005_billing.sql` (`billing_periods`, `charges`, `charge_items`, `late_fee_runs`, `budgets`, `budget_lines`, `funds`) y RLS
-- [ ] T027 [US2] Motor `src/modules/billing/billing.ts`: crear período, emitir facturación (cargos + líneas + asientos en una transacción), re-emisión idempotente
-- [ ] T028 [P] [US2] `src/modules/billing/late-fees.ts`: cálculo con fecha de corte `America/Panama`, tope legal, asiento de recargo, job `src/app/api/cron/late-fees/route.ts`
-- [ ] T029 [P] [US2] `src/modules/billing/statement.ts`: estado de cuenta por unidad (saldo inicial, movimientos, saldo final) + PDF en `src/app/api/units/[unitId]/statement.pdf/route.ts`
-- [ ] T030 [US2] Pantallas admin: período/facturación, cargos, presupuesto y fondo; pantalla residente de estado de cuenta
-- [ ] T031 [US2] e2e `tests/e2e/us2-billing.spec.ts` y test de integración de conciliación saldo ↔ libro mayor
+- [x] T025 [P] [US2] Tests unitarios `tests/unit/billing.test.ts` y `billing-statement.test.ts`: reparto por coeficiente, ajuste de centavos, idempotencia por período, mora con tope 2000 bps, fondo mínimo 100 bps
+- [x] T026 [US2] Migración `0006_billing.sql` (`billing_periods`, `charges`, `charge_items`, `late_fee_runs`, `budgets`, `budget_lines`, `funds`), plan contable por defecto y RLS
+- [x] T027 [US2] Motor `src/modules/billing/billing.ts` + RPC `issue_billing_period`: emitir facturación (cargos + líneas + asientos en una transacción), re-emisión idempotente
+- [x] T028 [P] [US2] `src/modules/billing/late-fees.ts`: cálculo con fecha de corte `America/Panama`, tope legal, asiento de recargo, RPC `run_late_fees` y job `src/app/api/cron/late-fees/route.ts`
+- [x] T029 [P] [US2] `src/modules/billing/statement.ts`: estado de cuenta por unidad (saldo inicial, movimientos, saldo final) + PDF en `src/app/api/units/[unitId]/statement.pdf/route.ts` (`pdfkit`)
+- [x] T030 [US2] Pantallas admin (`/admin/[community]/finanzas`): período/facturación, cargos, mora, presupuesto y fondo; pantalla residente (`/mi-espacio/[community]` y `/unidad/[unitId]`) de estado de cuenta
+- [x] T031 [US2] e2e `tests/e2e/us2-billing.spec.ts` y test de integración `tests/integration/us2-billing.test.ts` (conciliación saldo ↔ libro mayor y RLS por unidad)
 
 **Checkpoint**: US2 demostrable; los saldos cuadran con el libro mayor.
 

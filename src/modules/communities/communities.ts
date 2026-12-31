@@ -3,6 +3,9 @@
  * validación de coeficientes. Reglas legales: Ley 284 de 2022 (mora ≤ 20 %,
  * Fondo para Imprevistos ≥ 1 %). Todo es puro y testeable sin base de datos.
  */
+import { DomainValidationError } from '@/lib/errors';
+
+export { DomainValidationError };
 
 export const CURRENCIES = ['USD', 'PAB'] as const;
 export type CommunityCurrency = (typeof CURRENCIES)[number];
@@ -14,16 +17,6 @@ export const MAX_RESERVE_RATE_BPS = 5_000;
 export const MIN_DUE_DAY = 1;
 export const MAX_DUE_DAY = 28;
 export const MAX_COEFFICIENT_TOLERANCE_BPS = 500;
-
-export class DomainValidationError extends Error {
-  readonly field: string;
-
-  constructor(field: string, message: string) {
-    super(message);
-    this.name = 'DomainValidationError';
-    this.field = field;
-  }
-}
 
 export interface CommunityConfigInput {
   name: string;
