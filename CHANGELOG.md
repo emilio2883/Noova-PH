@@ -4,6 +4,14 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [No publicado]
 
+### Añadido — Fase 1 · US4 · Panel de salud financiera, junta y auditoría (T041–T045)
+
+- **KPIs derivados del libro mayor** (`src/modules/ledger/reports.ts`): recaudación del mes, % de morosidad, unidades al día, gastos del mes, saldo de caja y Fondo para Imprevistos, con fecha de corte/período, drill-down por KPI (colección, gastos, caja, cartera vencida, unidades), morosidad por torre, ingresos vs. egresos, ejecución presupuestaria y export CSV.
+- **Migración `0008_kpis.sql`**: vista `community_kpis` (security_invoker, hoy en `America/Panama`), RPC `community_kpis(community, month, as_of)` para cualquier corte (mismos números que `computeKpis`), lectura completa de `ledger_entries` para staff/junta e índices de apoyo.
+- **API**: `GET /api/communities/:id/kpis` y `GET /api/communities/:id/kpis/:kpi/export` (CSV del drill-down, solo admin/staff/junta).
+- **Pantallas**: dashboard admin con fecha de corte, tarjetas KPI enlazadas al drill-down, tablas de morosidad por torre, ingresos vs. egresos y ejecución presupuestaria; `…/junta` (solo lectura con últimas acciones) y `…/auditoria` (bitácora filtrable, solo lectura para staff y junta).
+- **Tests**: 128 unitarios (97,2 % líneas), integración US4 (RPC = TS = libro mayor, identidades contables, RLS junta/ajenos, 500 unidades < 3 s) y e2e US4 (pago → panel → drill-down → CSV → corte en cero → junta → auditoría).
+
 ### Añadido — Fase 1 · US3 · Pagos en línea, webhook idempotente y conciliación (T032–T040)
 
 - **Contrato de PSP** (`src/modules/payments/providers/`): interfaz `PaymentProvider` (`createIntent`, `parseWebhook`, `refund`), `MockProvider` (firma HMAC-SHA256 `x-mock-signature`, checkout interno `/pagar/[intentId]`), adaptador **Yappy Comercial** (`yappy.ts`) y adaptador de tarjetas/ACH **PagueloFácil** (`paguelofacil.ts`) con `fetchImpl` inyectable, registro por entorno (`resolveProvider`, mock bloqueado en producción) y tests de contrato con fixtures.

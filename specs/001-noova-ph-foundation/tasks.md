@@ -109,11 +109,11 @@ description: "Tasks for Noova PH Fase 1 (núcleo, pagos y copiloto agéntico)"
 **Goal**: KPIs derivados del libro mayor con drill-down, export y vista de junta.
 **Independent Test**: con datos del seed, cada KPI coincide con la suma de asientos y el detalle lista las transacciones.
 
-- [ ] T041 [P] [US4] Vistas SQL `community_kpis` y consultas de detalle + tests de integración de conciliación KPI ↔ asientos
-- [ ] T042 [US4] Servicio `src/modules/ledger/reports.ts`: recaudación, morosidad, unidades al día, gastos, caja, reservas/incidencias; export CSV
-- [ ] T043 [US4] Panel admin en `src/app/(admin)/[community]/dashboard/` con fecha de corte, tarjetas KPI y drill-down
-- [ ] T044 [P] [US4] Vista de junta directiva en modo lectura + pantalla de auditoría (`src/app/(admin)/[community]/auditoria/`)
-- [ ] T045 [US4] e2e `tests/e2e/us4-dashboard.spec.ts` y prueba de rendimiento con 500 unidades (seed masivo)
+- [x] T041 [P] [US4] Vista SQL `community_kpis` + RPC `community_kpis(community, month, as_of)` (migración `0008_kpis.sql`, lectura completa del libro para staff/junta) + tests de integración de conciliación KPI ↔ asientos
+- [x] T042 [US4] `src/modules/ledger/reports.ts`: recaudación, morosidad, unidades al día, gastos, caja, fondo, drill-down, morosidad por torre, ingresos vs egresos, ejecución presupuestaria y export CSV (incidencias/reservas quedan para la fase PQRS)
+- [x] T043 [US4] Panel admin en `src/app/(admin)/admin/[community]/dashboard/` con fecha de corte/período, tarjetas KPI, drill-down y export CSV (`/api/communities/[id]/kpis[/:kpi/export]`)
+- [x] T044 [P] [US4] Vista de junta directiva en modo lectura (`…/junta`) + pantalla de auditoría con filtro (`…/auditoria`)
+- [x] T045 [US4] e2e `tests/e2e/us4-dashboard.spec.ts` y prueba de rendimiento con 500 unidades en `tests/integration/us4-kpis.test.ts` (< 3 s)
 
 **Checkpoint**: dashboard confiable y exportable.
 
