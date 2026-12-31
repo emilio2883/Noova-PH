@@ -72,6 +72,16 @@ export default async function StatementPage({
         Período {statement.from} al {statement.to} · Los saldos se derivan del libro mayor.
       </p>
 
+      <div className="mt-3 flex flex-wrap gap-4 text-sm">
+        <Link
+          href={`/mi-espacio/${community}/pagar/${unitId}`}
+          className="font-semibold text-primary hover:underline"
+          data-testid="statement-pay-link"
+        >
+          Pagar en línea →
+        </Link>
+      </div>
+
       <div className="mt-5 grid gap-3 sm:grid-cols-4">
         <div className="rounded-lg border border-line bg-surface/60 px-4 py-3">
           <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted">Saldo inicial</p>

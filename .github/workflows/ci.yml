@@ -104,8 +104,10 @@ jobs:
           supabase status -o json > /tmp/supabase-status.json
           API_URL=$(jq -r '.API_URL' /tmp/supabase-status.json)
           ANON_KEY=$(jq -r '.ANON_KEY // .PUBLISHABLE_KEY' /tmp/supabase-status.json)
+          SERVICE_KEY=$(jq -r '.SERVICE_ROLE_KEY // .SECRET_KEY' /tmp/supabase-status.json)
           echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL" >> "$GITHUB_ENV"
           echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$ANON_KEY" >> "$GITHUB_ENV"
+          echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE_KEY" >> "$GITHUB_ENV"
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
       - name: Build

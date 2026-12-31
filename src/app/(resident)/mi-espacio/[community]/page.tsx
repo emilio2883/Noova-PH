@@ -129,6 +129,13 @@ export default async function ResidentHomePage({
               </p>
               <div className="mt-3 flex flex-wrap gap-4 text-sm">
                 <Link
+                  href={`/mi-espacio/${community}/pagar/${unit.id}`}
+                  className="font-semibold text-primary hover:underline"
+                  data-testid="resident-pay-link"
+                >
+                  Pagar en línea →
+                </Link>
+                <Link
                   href={`/mi-espacio/${community}/unidad/${unit.id}`}
                   className="font-semibold text-primary hover:underline"
                   data-testid="resident-statement-link"

@@ -2,7 +2,7 @@ import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 import { isSupabaseConfigured, supabaseEnv } from '@/lib/supabase/env';
 
-const PROTECTED_PREFIXES = ['/admin', '/mi-espacio', '/mfa'];
+const PROTECTED_PREFIXES = ['/admin', '/mi-espacio', '/mfa', '/pagar'];
 
 /**
  * Refresca la sesión de Supabase en cada request y protege las rutas privadas.

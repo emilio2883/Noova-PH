@@ -9,7 +9,7 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
-    include: ['tests/unit/**/*.test.ts'],
+    include: ['tests/unit/**/*.test.ts', 'tests/contracts/**/*.test.ts'],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'lcov'],
@@ -21,6 +21,7 @@ export default defineConfig({
         'src/modules/audit/**/*.ts',
         'src/modules/communities/**/*.ts',
         'src/modules/billing/**/*.ts',
+        'src/modules/payments/**/*.ts',
       ],
       thresholds: {
         lines: 85,

@@ -4,6 +4,15 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [No publicado]
 
+### Añadido — Fase 1 · US3 · Pagos en línea, webhook idempotente y conciliación (T032–T040)
+
+- **Contrato de PSP** (`src/modules/payments/providers/`): interfaz `PaymentProvider` (`createIntent`, `parseWebhook`, `refund`), `MockProvider` (firma HMAC-SHA256 `x-mock-signature`, checkout interno `/pagar/[intentId]`), adaptador **Yappy Comercial** (`yappy.ts`) y adaptador de tarjetas/ACH **PagueloFácil** (`paguelofacil.ts`) con `fetchImpl` inyectable, registro por entorno (`resolveProvider`, mock bloqueado en producción) y tests de contrato con fixtures.
+- **Dominio de pagos** (`src/modules/payments/`): `fees.ts` (comisión por proveedor/método, `fee_payer` resident o community, total y neto visibles en el checkout), `allocation.ts` (FIFO por vencimiento/alta, saldo a favor por exceso), `reconcile.ts` (parseo CSV de extractos con crédito/débito o monto firmado, propuestas matched/probable/ambiguous/unmatched).
+- **Migración `0007_payments.sql`**: `payment_intents`, `payments` (folio `REC-YYYYMM-nnnnn`), `payment_allocations`, `psp_events`, `receipts`, `bank_statements`, `bank_transactions`; cuenta 5100 Comisiones de PSP; RPC `create_payment_intent`, `apply_payment` (idempotente por clave y por referencia del PSP, FIFO, asiento balanceado, recibo y auditoría), `mark_payment_intent`, `refund_payment` (reversión y recálculo de cargos), `import_bank_statement`, `confirm_reconciliation`; RLS por unidad y por rol.
+- **API**: `/api/payments/intents` (+ `:id`, `:id/simulate`), `/api/payments` (lista filtrable), `/api/payments/manual` (efectivo/transferencia), `/api/payments/:id/refund`, `/api/webhooks/psp/[provider]` (firma → bitácora → apply_payment; duplicado `200 { duplicate: true }`), `/api/receipts/:id[.pdf]`, `/api/communities/:id/bank-statements`, `/api/communities/:id/reconciliations/:txId/confirm`.
+- **Pantallas**: pagar en línea desde la PWA (`/mi-espacio/[community]/pagar/[unitId]`), checkout del intento con comisión visible, pago simulado y recibo (`/pagar/[intentId]`), conciliación bancaria en el admin (`/admin/[community]/conciliacion`) y enlaces de pago desde el estado de cuenta.
+- **Tests**: 117 unitarios + contratos (cobertura global 97,1 % líneas), integración US3 contra Supabase local (idempotencia, monto distinto, FIFO parcial/exceso, reembolso y conciliación, RLS) y e2e US3 (pago mock → recibo PDF → saldo 0 → extracto → coincidencia confirmada).
+
 ### Añadido — Fase 1 · US2 · Cobrar la cuota mensual y el estado de cuenta (T025–T031)
 
 - **Dominio de facturación** (`src/modules/billing/`): `billing.ts` (períodos YYYY-MM, reparto por coeficiente con mayor residuo, Fondo para Imprevistos con tasa efectiva ≥ 1 %, cargos manuales), `late-fees.ts` (corte en `America/Panama`, tope legal 2000 bps, cargo único o prorrateo), `budget.ts` (presupuesto anual con fondo mínimo) y `statement.ts` (saldo inicial, movimientos y saldo final derivados del libro mayor).
