@@ -140,7 +140,8 @@ create table public.bank_statements (
   file_name text not null default 'extracto.csv',
   row_count integer not null default 0,
   imported_by uuid,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  unique (id, community_id)
 );
 
 create table public.bank_transactions (
