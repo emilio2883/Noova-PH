@@ -72,7 +72,7 @@ export default async function AdminPqrsPage({
   const { data: ticketsData } = await supabase
     .from('tickets')
     .select(
-      'id, folio, category, description, status, priority, sla_due_at, created_at, assigned_to_person_id, survey_score, people(full_name), units(code)',
+      'id, folio, category, description, status, priority, sla_due_at, created_at, assigned_to_person_id, survey_score, people!person_id(full_name), units(code)',
     )
     .eq('community_id', community)
     .order('created_at', { ascending: false })

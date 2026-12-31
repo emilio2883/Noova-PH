@@ -782,11 +782,8 @@ describeIf('US7–US10 — PQRS, reservas, comunicados/eventos y facturación el
     expect(again.alreadyExisted).toBe(true);
     expect(again.invoice.id).toBe(invoice.id);
 
-    // El cargo ya estaba pagado → el sync marca la factura como pagada.
-    const paidCount = await syncFiscalInvoiceStatus(service, communityId);
-    expect(paidCount).toBe(1);
-    const paidInvoice = await service.from('fiscal_invoices').select('paid_at').eq('id', invoice.id).single();
-    expect((paidInvoice.data as { paid_at: string | null }).paid_at).toBeTruthy();
+    // El cargo ya estaba pagado al emitir → la factura nace pagada y el sync no tiene nada pendiente.
+    expect(invoice.paid_at).toBeTruthy();
     expect(await syncFiscalInvoiceStatus(service, communityId)).toBe(0);
 
     // Nota de crédito sobre la factura autorizada.

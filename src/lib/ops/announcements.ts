@@ -43,6 +43,9 @@ export async function createAnnouncement(
       priority,
       status: 'draft',
       created_by_person_id: input.createdByPersonId,
+      // La RPC publish_announcement no puede resolver auth.uid() con service role;
+      // se registra aquí quién publica.
+      published_by_person_id: input.createdByPersonId,
     })
     .select('id')
     .single();
