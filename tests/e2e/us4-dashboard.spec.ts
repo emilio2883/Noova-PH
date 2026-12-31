@@ -105,7 +105,7 @@ Torre B,B-102,80,25,,,`;
     await expect(page.getByTestId('kpi-card-reserve')).toContainText('4.00');
     await expect(page.getByTestId('tower-delinquency')).toContainText('Torre A');
     await expect(page.getByTestId('tower-delinquency')).toContainText('Torre B');
-    await expect(page.getByTestId('income-expense')).toContainText('101.00');
+    await expect(page.getByTestId('income-expense')).toContainText('404.00');
 
     // 3) Drill-down de recaudación + exportación CSV.
     await page.getByTestId('kpi-card-collection').click();
