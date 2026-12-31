@@ -22,6 +22,9 @@ export default defineConfig({
         'src/modules/communities/**/*.ts',
         'src/modules/billing/**/*.ts',
         'src/modules/payments/**/*.ts',
+        'src/modules/agents/**/*.ts',
+        'src/modules/notifications/**/*.ts',
+        'src/modules/saas/**/*.ts',
       ],
       thresholds: {
         lines: 85,

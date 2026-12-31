@@ -124,18 +124,18 @@ description: "Tasks for Noova PH Fase 1 (núcleo, pagos y copiloto agéntico)"
 **Goal**: WhatsApp/PWA 24/7 con identidad verificada y datos reales; copiloto que propone y ejecuta con aprobación.
 **Independent Test**: preguntar saldo por WhatsApp (mock), recibir enlace; enviar foto de factura, confirmar borrador y ver el gasto en el libro mayor.
 
-- [ ] T046 [P] [US5] Tests unitarios del orquestador y del policy engine (`tests/unit/agents-policy.test.ts`): scopes, aprobaciones, expiración, acción no permitida
-- [ ] T047 [US6] Migración `0007_agents.sql` (`conversations`, `messages`, `agent_actions`, `knowledge_chunks`, `ai_usage`, `ai_credit_ledger`) + RLS + índice vectorial
-- [ ] T048 [US5] Runtime `src/modules/agents/orchestrator.ts`: gateway LiteLLM (OpenAI-compatible), bucle de tool-calls con límite de pasos, validación Zod, logging de costo/créditos, fallback de modelo
-- [ ] T049 [P] [US5] Tool registry con tools de lectura (`get_my_balance`, `list_delinquents`, `get_month_summary`, `check_amenity_availability`, `search_regulations`) + tests
-- [ ] T050 [US6] Tools de escritura y dinero (`create_payment_link`, `create_ticket`, `create_reservation`, `draft_expense_from_document`, `confirm_expense`, `draft_announcement`, `publish_announcement`, `handoff_to_human`) + flujo de aprobación en `src/app/api/agent-actions/[id]/approve|reject`
-- [ ] T051 [P] [US5] Ingesta RAG `src/modules/agents/rag.ts`: chunking, embeddings, búsqueda filtrada por `community_id`, citas con documento/versión/página; tests de aislamiento y citas
-- [ ] T052 [US5] Webhook de WhatsApp (`src/app/api/webhooks/whatsapp/route.ts`), verificación de firma, OTP de identidad, opt-out y handoff; adapter de notificaciones `src/modules/notifications/whatsapp.ts`
-- [ ] T053 [US5] Chat PWA (`src/app/api/chat/route.ts` + UI residente) con estados de carga, error y handoff
-- [ ] T054 [US6] Copiloto admin: extracción de factura por imagen/PDF (Qwen3-VL vía LiteLLM), borrador de gasto, borrador de comunicado, resumen del mes; UI de aprobaciones en el panel
-- [ ] T055 [P] [US6] Medición de IA: `src/modules/saas/ai-credits.ts`, consumo por PH, límites, pausa/degradación y panel de uso; tests
-- [ ] T056 [US5/US6] Set dorado de evals `tests/evals/` (20 preguntas de residente, 10 acciones de admin, 5 intentos de prompt injection) con umbrales SC-004/SC-008/SC-009; script `npm run test:evals`
-- [ ] T057 [US5/US6] e2e `tests/e2e/us5-us6-agents.spec.ts` con WhatsApp mock, aprobación de gasto y verificación de `audit_log` + `ai_usage`
+- [x] T046 [P] [US5] Tests unitarios del orquestador, policy engine, tools, RAG, extracción, WhatsApp y créditos (`tests/unit/agents-policy.test.ts`, 42 tests): scopes, aprobaciones, expiración, acción no permitida
+- [x] T047 [US6] Migración `0009_agents.sql` (`conversations`, `messages`, `agent_actions`, `knowledge_documents/chunks` con pgvector HNSW, `knowledge_gaps`, `ai_usage`, `community_ai_settings`, `handoffs`, `expense_drafts`, `tickets`, `amenities`, `reservations`, `announcements`) + RLS + RPCs de aprobación/ejecución
+- [x] T048 [US5] Runtime `src/modules/agents/{llm.ts,orchestrator.ts}` + `src/lib/agents/chat.ts`: gateway LiteLLM (OpenAI-compatible) con `MockLlmClient` determinista, bucle de tool-calls con límite de pasos, validación Zod, registro de costo/créditos y fallback de modelo
+- [x] T049 [P] [US5] Tool registry (`src/modules/agents/tools.ts`) + ejecutor (`src/lib/agents/tool-executor.ts`) con las 5 tools de lectura y tests
+- [x] T050 [US6] Tools de escritura y dinero + flujo de aprobación humana (`/api/agent-actions[/:id/approve|reject]`, `src/lib/agents/approvals.ts`): money/publish crean `agent_actions` pendientes (un solo uso, 15 min); aprobar contabiliza el gasto (D 5000/C 1010) o publica el comunicado
+- [x] T051 [P] [US5] RAG (`src/modules/agents/rag.ts`, `src/lib/agents/knowledge.ts`, `POST /api/communities/:id/knowledge`): chunking por páginas, embeddings hash 64d, búsqueda pgvector filtrada por `community_id` (`search_knowledge_chunks`) y citas con documento/versión/página; tests de aislamiento
+- [x] T052 [US5] WhatsApp (`/api/webhooks/whatsapp` + `/simulate` en modo mock, `src/lib/agents/whatsapp-flow.ts`): firma X-Hub-Signature-256, OTP de 6 dígitos (10 min, 5 intentos) antes de exponer datos, opt-out (BAJA/STOP) y handoff
+- [x] T053 [US5] Chat PWA (`POST /api/chat` + `src/components/chat-panel.tsx` + `/mi-espacio/[community]/asistente`) con estados de carga, error, handoff y persistencia de conversación
+- [x] T054 [US6] Copiloto admin (`/admin/[community]/agentes`): borrador de gasto (extracción determinista de texto/OCR + modelo de visión configurable vía LiteLLM), borrador de comunicado, resumen del mes, consulta de mora y UI de aprobaciones/handoffs/documentos
+- [x] T055 [P] [US6] Medición de IA (`src/modules/saas/ai-credits.ts`, `src/lib/agents/usage.ts`): consumo por PH en `ai_usage`, crédito mensual con aviso al 80 %, pausa manual y degradación con mensaje; panel de uso en la página de agentes
+- [x] T056 [US5/US6] Set dorado `tests/evals/golden.json` (20 residente, 10 admin, 5 inyecciones, 10 facturas) + `scripts/run-evals.ts` (`npm run test:evals`, también en CI) con umbrales SC-004/SC-008/SC-009
+- [x] T057 [US5/US6] e2e `tests/e2e/us5-us6-agents.spec.ts` (chat PWA del residente, copiloto admin, aprobación de comunicado y gasto, dashboard y auditoría) + integración `tests/integration/us5-us6-agents.test.ts` (OTP WhatsApp, RLS, créditos, `audit_log` + `ai_usage`)
 
 **Checkpoint**: asistente y copiloto funcionan sobre datos reales, con aprobaciones y auditoría.
 

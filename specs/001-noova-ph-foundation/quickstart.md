@@ -1,6 +1,6 @@
 # Quickstart — Noova PH (Fase 1)
 
-Guía para levantar el entorno, correr los gates y validar los flujos críticos. **Estado actual**: Fundaciones (T001–T017), US1 · Comunidad (T018–T024), US2 · Facturación (T025–T031), US3 · Pagos (T032–T040) y US4 · Panel/junta/auditoría (T041–T045) implementadas; la app Next.js y la base Supabase local se levantan con los comandos de abajo (Supabase local requiere Docker). Para el cron de mora, define `CRON_SECRET` y llama `POST /api/cron/late-fees` con `Authorization: Bearer <CRON_SECRET>`. Los pagos usan el PSP simulado por defecto en desarrollo (`PAYMENTS_PROVIDER=mock`); en producción configura `PAYMENTS_PROVIDER=yappy|paguelofacil` y sus credenciales.
+Guía para levantar el entorno, correr los gates y validar los flujos críticos. **Estado actual**: Fundaciones (T001–T017), US1 · Comunidad (T018–T024), US2 · Facturación (T025–T031), US3 · Pagos (T032–T040), US4 · Panel/junta/auditoría (T041–T045) y US5/US6 · Agentes (T046–T057) implementadas; la app Next.js y la base Supabase local se levantan con los comandos de abajo (Supabase local requiere Docker). Para el cron de mora, define `CRON_SECRET` y llama `POST /api/cron/late-fees` con `Authorization: Bearer <CRON_SECRET>`. Los pagos usan el PSP simulado por defecto en desarrollo (`PAYMENTS_PROVIDER=mock`); en producción configura `PAYMENTS_PROVIDER=yappy|paguelofacil` y sus credenciales.
 
 ## Prerrequisitos
 
