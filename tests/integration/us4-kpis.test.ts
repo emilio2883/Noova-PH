@@ -306,9 +306,11 @@ describeIf('US4 — KPIs del panel derivados del libro mayor (Supabase local)', 
     expect(early.data).toMatchObject({
       collection_cents: 0,
       cash_cents: 0,
-      open_receivables_cents: 0,
+      overdue_cents: 0,
       units_delinquent: 0,
       units_up_to_date: 4,
+      // La cartera abierta es una foto del estado actual de los cargos.
+      open_receivables_cents: 25_300,
     });
   });
 
@@ -334,7 +336,7 @@ describeIf('US4 — KPIs del panel derivados del libro mayor (Supabase local)', 
           .map((row) => row.unit_id)
           .filter(Boolean),
       ).size,
-    ).toBe(3);
+    ).toBe(4);
 
     const boardAudit = await boardClient
       .from('audit_log')
