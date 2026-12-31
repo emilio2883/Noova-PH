@@ -313,6 +313,22 @@ export async function issueInvoiceForCharge(
     requestId: input.requestId,
   });
 
+  // Si el cargo ya estaba saldado al emitir, la factura nace pagada: se audita igual
+  // que el barrido de pagos (fiscal.invoice_paid).
+  if (outcome.status === 'authorized' && charge.status === 'paid') {
+    await writeAgentAudit(service, {
+      communityId: input.communityId,
+      actorType: 'user',
+      actorId: input.actorPersonId ?? 'system',
+      action: 'fiscal.invoice_paid',
+      entityType: 'fiscal_invoice',
+      entityId: draft.id,
+      after: { paid_at: updated.data.paid_at },
+      metadata: { invoice_number: invoiceNumber, charge_id: charge.id },
+      requestId: input.requestId,
+    });
+  }
+
   return { invoice: updated.data as unknown as FiscalInvoiceRow, alreadyExisted: false };
 }
 
