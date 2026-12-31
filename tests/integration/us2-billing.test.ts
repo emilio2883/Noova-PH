@@ -174,6 +174,7 @@ describeIf('US2 — facturación, mora, presupuesto y estado de cuenta (Supabase
       '4200',
       '4300',
       '5000',
+      '5100',
     ]);
   });
 
