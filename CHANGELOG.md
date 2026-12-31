@@ -4,6 +4,15 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [No publicado]
 
+### Añadido — Fase 1 · US5/US6 · Asistente de residentes y copiloto del administrador con aprobaciones (T046–T057)
+
+- **Runtime de agentes** (`src/modules/agents/{llm,orchestrator,tools,policies,rag,expense-extract}.ts`): gateway LiteLLM OpenAI-compatible con `MockLlmClient` determinista para dev/tests/evals, bucle de tool-calls con límite de pasos y fallback de modelo, 13 herramientas con esquema Zod y policy engine (rol + verificación + riesgo), RAG con troceado por páginas y embeddings hash 64d.
+- **Migración `0009_agents.sql`**: `conversations`, `messages`, `agent_actions`, `knowledge_documents`/`knowledge_chunks` (pgvector HNSW), `knowledge_gaps`, `ai_usage`, `community_ai_settings`, `handoffs`, `expense_drafts`, `tickets` (PQRS con folio y SLA), `amenities`, `reservations`, `announcements`; RLS por `community_id`; RPCs `approve_agent_action`, `reject_agent_action`, `complete_agent_action`, `post_expense_from_draft`, `publish_announcement`, `search_knowledge_chunks`, `agent_create_ticket`.
+- **Servicios** (`src/lib/agents/{chat,whatsapp-flow,approvals,tool-executor,knowledge,usage,audit}.ts`): asistente de residentes y copiloto con persistencia, medición de uso/créditos, handoffs, aprobaciones humanas de un solo uso (15 min) que contabilizan el gasto en el libro mayor o publican el comunicado, y auditoría `agent.action_*`, `expense.posted`, `announcement.published`.
+- **API**: `POST /api/chat`, `GET /api/agent-actions`, `POST /api/agent-actions/:id/approve|reject`, `GET/POST /api/communities/:id/knowledge`, `GET/POST /api/webhooks/whatsapp` (firma X-Hub-Signature-256, OTP de 6 dígitos, opt-out) y `POST /api/webhooks/whatsapp/simulate` (solo modo mock).
+- **UI**: chat del residente en `/mi-espacio/[community]/asistente`; copiloto admin en `/admin/[community]/agentes` con cola de aprobaciones, handoffs abiertos, documentos RAG y panel de uso de IA; entrada «Copiloto IA» en la navegación.
+- **Evals y tests**: set dorado `tests/evals/golden.json` + `npm run test:evals` en CI (SC-004/SC-008/SC-009); 42 tests unitarios nuevos (170 en total, 96,6 % líneas); integración US5/US6 (RLS, RAG aislado, aprobaciones, libro mayor, límites de IA, OTP WhatsApp); e2e US5/US6.
+
 ### Añadido — Fase 1 · US4 · Panel de salud financiera, junta y auditoría (T041–T045)
 
 - **KPIs derivados del libro mayor** (`src/modules/ledger/reports.ts`): recaudación del mes, % de morosidad, unidades al día, gastos del mes, saldo de caja y Fondo para Imprevistos, con fecha de corte/período, drill-down por KPI (colección, gastos, caja, cartera vencida, unidades), morosidad por torre, ingresos vs. egresos, ejecución presupuestaria y export CSV.

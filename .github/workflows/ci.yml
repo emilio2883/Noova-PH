@@ -46,6 +46,8 @@ jobs:
         run: npm run typecheck
       - name: Unit tests (coverage thresholds)
         run: npm test
+      - name: Agent evals (golden set SC-004/SC-008/SC-009)
+        run: npm run test:evals
       - name: Build
         run: npm run build
         env:

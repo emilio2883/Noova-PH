@@ -10,6 +10,7 @@ const ITEMS = [
   { segment: 'personas', label: 'Personas e invitaciones' },
   { segment: 'finanzas', label: 'Finanzas y facturación' },
   { segment: 'conciliacion', label: 'Conciliación bancaria' },
+  { segment: 'agentes', label: 'Copiloto IA' },
   { segment: 'junta', label: 'Junta directiva' },
   { segment: 'auditoria', label: 'Auditoría' },
 ] as const;

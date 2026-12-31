@@ -154,6 +154,21 @@ export default async function ResidentHomePage({
           );
         })
       )}
+
+      <Card className="mt-4">
+        <CardTitle>Asistente Noova</CardTitle>
+        <CardDescription>
+          Pregunta por tu saldo, pide un enlace de pago, reserva un área común o reporta un
+          problema. Disponible 24/7.
+        </CardDescription>
+        <Link
+          href={`/mi-espacio/${community}/asistente`}
+          className="mt-3 inline-block text-sm font-semibold text-primary hover:underline"
+          data-testid="resident-assistant-link"
+        >
+          Abrir asistente →
+        </Link>
+      </Card>
     </main>
   );
 }
