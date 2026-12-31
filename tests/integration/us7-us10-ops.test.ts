@@ -93,9 +93,6 @@ describeIf('US7–US10 — PQRS, reservas, comunicados/eventos y facturación el
     ownerClient = await signIn(emails.owner);
     outsiderClient = await signIn(emails.outsider);
 
-    const adminPerson = await service.from('people').select('id').eq('auth_user_id', adminUserId).single();
-    adminPersonId = (adminPerson.data as { id: string }).id;
-
     const created = await adminClient.rpc('create_community_for_current_user', {
       p_name: `PH US7 ${suffix}`,
       p_contact_name: 'Admin US7',
@@ -107,6 +104,11 @@ describeIf('US7–US10 — PQRS, reservas, comunicados/eventos y facturación el
     });
     if (created.error) throw new Error(created.error.message);
     communityId = created.data as string;
+
+    // La RPC crea la persona del admin (org_admin) si no existe.
+    const adminPerson = await service.from('people').select('id').eq('auth_user_id', adminUserId).single();
+    if (adminPerson.error) throw new Error(adminPerson.error.message);
+    adminPersonId = (adminPerson.data as { id: string }).id;
 
     const imported = await adminClient.rpc('import_community_rows', {
       p_community_id: communityId,

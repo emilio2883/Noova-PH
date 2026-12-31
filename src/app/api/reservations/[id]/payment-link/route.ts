@@ -87,7 +87,9 @@ export async function POST(request: Request, { params }: RouteParams) {
     const amenityName = (amenityResult.data as { name?: string } | null)?.name ?? 'Área común';
     const currency = (communityResult.data as { currency?: string } | null)?.currency === 'PAB' ? 'PAB' : 'USD';
 
-    const checkout = await createCheckoutForAmount(service, {
+    // La RPC create_payment_intent exige auth.uid() (AUTH_REQUIRED con service role):
+    // se invoca con el cliente de la sesión; las lecturas sí usan service role.
+    const checkout = await createCheckoutForAmount(supabase, {
       communityId: reservation.community_id,
       unitId: reservation.unit_id,
       amountCents,

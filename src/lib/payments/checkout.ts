@@ -36,6 +36,8 @@ export interface CheckoutResult {
 /**
  * Crea una intención de pago con el PSP configurado por un monto exacto
  * (usado por la reserva de áreas comunes con tarifa, FR-045).
+ * `db` debe ser un cliente con sesión de usuario: la RPC `create_payment_intent`
+ * exige `auth.uid()` (con service role responde AUTH_REQUIRED).
  */
 export async function createCheckoutForAmount(
   service: SupabaseClient,
