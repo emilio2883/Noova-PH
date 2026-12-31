@@ -84,7 +84,7 @@ Torre A,A-101,95.50,100,Ana Propietaria,${ownerEmail},+507 6000-1234`;
     await page
       .getByTestId('knowledge-text')
       .fill(
-        'Artículo 1. El presente reglamento regula la convivencia en la PH.\n---\nArtículo 12. Las reservas del salón de eventos se hacen con 48 horas de anticipación y el horario es de 8:00 a 22:00.',
+        'Artículo 1. La convivencia en la PH se rige por las normas aprobadas en asamblea.\n---\nArtículo 12. Las reservas del salón de eventos se hacen con 48 horas de anticipación y el horario es de 8:00 a 22:00.',
       );
     await page.getByTestId('knowledge-submit').click();
     await expect(page.getByTestId('knowledge-message')).toContainText('Documento ingestado');
