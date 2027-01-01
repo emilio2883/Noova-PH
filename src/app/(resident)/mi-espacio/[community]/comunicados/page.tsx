@@ -3,6 +3,7 @@ import { notFound, redirect } from 'next/navigation';
 import { getCommunityMembership } from '@/lib/api/community-access';
 import { isSupabaseConfigured } from '@/lib/supabase/env';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { PushToggle } from './push-toggle';
 import {
   MarkReadButton,
   RsvpButtons,
@@ -111,6 +112,7 @@ export default async function ResidentAnnouncementsPage({
       <p className="mt-2 text-sm text-muted">
         Confirma la lectura de cada comunicado y responde si asistirás a los eventos de la comunidad.
       </p>
+      <PushToggle communityId={community} />
 
       <section className="mt-5">
         <h2 className="font-serif text-xl tracking-tight">Comunicados</h2>

@@ -658,7 +658,13 @@ describeIf('US7–US10 — PQRS, reservas, comunicados/eventos y facturación el
       .select('channel, kind, status, person_id')
       .eq('community_id', communityId)
       .eq('entity_id', normal.id);
-    expect(notif.data).toEqual([{ channel: 'pwa', kind: 'announcement', status: 'sent', person_id: ownerPersonId }]);
+    const notifRows = ((notif.data ?? []) as Array<{ channel: string; kind: string; status: string; person_id: string }>).sort(
+      (a, b) => a.channel.localeCompare(b.channel),
+    );
+    expect(notifRows).toEqual([
+      { channel: 'push', kind: 'announcement', status: 'skipped', person_id: ownerPersonId },
+      { channel: 'pwa', kind: 'announcement', status: 'sent', person_id: ownerPersonId },
+    ]);
 
     const read = await ownerClient.rpc('mark_announcement_read', { p_announcement_id: normal.id });
     expect(read.data).toMatchObject({ announcement_id: normal.id, already_read: false });
@@ -697,7 +703,7 @@ describeIf('US7–US10 — PQRS, reservas, comunicados/eventos y facturación el
       .eq('entity_id', urgent.id)
       .order('channel', { ascending: true });
     const channels = (urgentNotif.data ?? []) as Array<{ channel: string; status: string }>;
-    expect(channels.map((row) => row.channel).sort()).toEqual(['pwa', 'whatsapp']);
+    expect(channels.map((row) => row.channel).sort()).toEqual(['push', 'pwa', 'whatsapp']);
     expect(channels.every((row) => ['sent', 'skipped', 'failed'].includes(row.status))).toBe(true);
     expect(channels.find((row) => row.channel === 'whatsapp')?.status).toBe('skipped');
 

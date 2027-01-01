@@ -5,6 +5,7 @@ import { formatCents, type Currency } from '@/lib/money';
 import { isSupabaseConfigured } from '@/lib/supabase/env';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { todayInPanama } from '@/modules/billing/late-fees';
+import { buildMonthCalendar, monthKey, parseMonthKey, shiftMonth } from '@/modules/ops/calendar';
 import { BookingForm, CancelReservationButton, type AmenityLite } from './booking-form';
 
 export const dynamic = 'force-dynamic';
@@ -32,10 +33,13 @@ const STATUS_LABELS: Record<string, string> = {
 /** Reservas del residente: disponibilidad, reserva con tarifa y cancelación (US8). */
 export default async function ResidentReservationsPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ community: string }>;
+  searchParams: Promise<{ mes?: string }>;
 }) {
   const { community } = await params;
+  const { mes } = await searchParams;
   if (!isSupabaseConfigured() || !UUID_RE.test(community)) {
     return (
       <main className="mx-auto max-w-2xl px-5 py-10">
@@ -93,6 +97,19 @@ export default async function ResidentReservationsPage({
   }));
   const reservations = (reservationsResult.data ?? []) as unknown as ReservationRow[];
   const today = todayInPanama();
+  const fallbackMonth = { year: Number(today.slice(0, 4)), month: Number(today.slice(5, 7)) };
+  const calMonth = parseMonthKey(mes, fallbackMonth.year, fallbackMonth.month);
+  const calendarReservations = reservations.map((reservation) => ({
+    id: reservation.id,
+    date: reservation.reservation_date,
+    startTime: reservation.start_time,
+    endTime: reservation.end_time,
+    status: reservation.status,
+    amenityName: reservation.amenities?.name ?? 'Área común',
+  }));
+  const calendar = buildMonthCalendar(calMonth.year, calMonth.month, calendarReservations);
+  const prevMonth = shiftMonth(calMonth.year, calMonth.month, -1);
+  const nextMonth = shiftMonth(calMonth.year, calMonth.month, 1);
 
   return (
     <main className="mx-auto max-w-2xl px-5 py-10">
@@ -108,6 +125,66 @@ export default async function ResidentReservationsPage({
       <div className="mt-4">
         <BookingForm communityId={community} amenities={amenities} />
       </div>
+
+      <section className="mt-6" data-testid="reservation-calendar">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-serif text-xl tracking-tight">
+            Calendario {monthKey(calMonth.year, calMonth.month)}
+          </h2>
+          <div className="flex gap-2 text-xs font-semibold">
+            <Link
+              href={`/mi-espacio/${community}/reservas?mes=${monthKey(prevMonth.year, prevMonth.month)}`}
+              data-testid="calendar-prev"
+              className="rounded-md border border-line px-2 py-1 text-primary hover:bg-primary/10"
+            >
+              ← {monthKey(prevMonth.year, prevMonth.month)}
+            </Link>
+            <Link
+              href={`/mi-espacio/${community}/reservas?mes=${monthKey(nextMonth.year, nextMonth.month)}`}
+              data-testid="calendar-next"
+              className="rounded-md border border-line px-2 py-1 text-primary hover:bg-primary/10"
+            >
+              {monthKey(nextMonth.year, nextMonth.month)} →
+            </Link>
+          </div>
+        </div>
+        <div className="mt-2 grid grid-cols-7 gap-1 text-center text-[10px] uppercase tracking-wide text-muted">
+          {['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map((label) => (
+            <div key={label}>{label}</div>
+          ))}
+        </div>
+        <div className="mt-1 grid grid-cols-7 gap-1">
+          {calendar.map((cell, index) => (
+            <div
+              key={cell.date ?? `empty-${index}`}
+              className={
+                cell.date
+                  ? 'min-h-[52px] rounded-md border border-line bg-surface/40 p-1 text-left'
+                  : 'min-h-[52px]'
+              }
+              data-testid={cell.date ? 'calendar-cell' : undefined}
+              data-date={cell.date ?? undefined}
+            >
+              {cell.day ? <span className="font-mono text-[10px] text-muted">{cell.day}</span> : null}
+              {cell.items.slice(0, 2).map((item) => (
+                <p
+                  key={item.id}
+                  className={
+                    item.status === 'cancelled'
+                      ? 'truncate text-[10px] text-muted line-through'
+                      : 'truncate text-[10px] text-primary'
+                  }
+                >
+                  {item.startTime} {item.amenityName}
+                </p>
+              ))}
+              {cell.items.length > 2 ? (
+                <p className="text-[10px] text-muted">+{cell.items.length - 2}</p>
+              ) : null}
+            </div>
+          ))}
+        </div>
+      </section>
 
       <section className="mt-6">
         <h2 className="font-serif text-xl tracking-tight">Mis reservas</h2>

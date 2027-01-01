@@ -1,0 +1,15 @@
+{
+  "name": "Noova PH — Administración de propiedad horizontal",
+  "short_name": "Noova PH",
+  "description": "Cuotas, pagos, libro mayor y agentes de IA para comunidades residenciales en Panamá.",
+  "lang": "es-PA",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#071c2c",
+  "theme_color": "#071c2c",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
