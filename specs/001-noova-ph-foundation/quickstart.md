@@ -1,6 +1,6 @@
 # Quickstart — Noova PH (Fase 1)
 
-Guía para levantar el entorno, correr los gates y validar los flujos críticos. **Estado actual**: Fundaciones (T001–T017), US1 · Comunidad (T018–T024), US2 · Facturación (T025–T031), US3 · Pagos (T032–T040), US4 · Panel/junta/auditoría (T041–T045) y US5/US6 · Agentes (T046–T057) implementadas; la app Next.js y la base Supabase local se levantan con los comandos de abajo (Supabase local requiere Docker). Para el cron de mora, define `CRON_SECRET` y llama `POST /api/cron/late-fees` con `Authorization: Bearer <CRON_SECRET>`. Los pagos usan el PSP simulado por defecto en desarrollo (`PAYMENTS_PROVIDER=mock`); en producción configura `PAYMENTS_PROVIDER=yappy|paguelofacil` y sus credenciales.
+**Estado actual**: Fundaciones (T001–T017), US1 · Comunidad (T018–T024), US2 · Facturación (T025–T031), US3 · Pagos (T032–T040), US4 · Panel/junta/auditoría (T041–T045), US5/US6 · Agentes (T046–T057) y P2 · US7–US10 (T058–T063) implementadas; la app Next.js y la base Supabase local se levantan con los comandos de abajo (Supabase local requiere Docker). Para los crons define `CRON_SECRET` y llama `POST /api/cron/late-fees` (mora) o `POST /api/cron/ticket-surveys` (encuestas PQRS a las 24 h del cierre) con `Authorization: Bearer *** Los pagos usan el PSP simulado por defecto en desarrollo (`PAYMENTS_PROVIDER=mock`); en producción configura `PAYMENTS_PROVIDER=yappy|paguelofacil` y sus credenciales. La facturación electrónica usa el PAC simulado determinista por defecto (`PAC_PROVIDER=mock`); en producción configura `PAC_PROVIDER=http` con `PAC_API_URL` y `PAC_API_KEY`.
 
 ## Prerrequisitos
 
@@ -20,7 +20,7 @@ npm install
 cp .env.example .env.local
 # completar: NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY,
 # SUPABASE_SERVICE_ROLE_KEY, LITELLM_BASE_URL, LITELLM_API_KEY,
-# WHATSAPP_*, PSP_* (Yappy/PagueloFácil/Tilopay), APP_URL
+# WHATSAPP_*, PSP_* (Yappy/PagueloFácil/Tilopay), PAC_* (PAC_PROVIDER/PAC_API_URL/PAC_API_KEY), APP_URL
 
 # 3. Base local + migraciones + seed
 npx supabase start

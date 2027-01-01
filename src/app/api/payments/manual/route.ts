@@ -76,6 +76,9 @@ export async function POST(request: Request) {
       p_paid_at: paidAt,
     });
     if (error) return errorResponse(error);
+    // Confirmar reservas pagadas y facturas saldadas tras un pago manual (US8/US10).
+    await supabase.rpc('sync_reservation_payments', { p_community_id: unit.community_id });
+    await supabase.rpc('sync_fiscal_invoice_payments', { p_community_id: unit.community_id });
     return jsonOk({ payment: data }, requestId, 201);
   } catch (error) {
     return errorResponse(error);

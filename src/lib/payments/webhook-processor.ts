@@ -182,6 +182,18 @@ export async function processPspWebhook(
         return { status: 500, body: { ok: false, error: 'No se pudo aplicar el pago' } };
       }
       await finish('processed', { community_id: intent.community_id });
+      // Efectos posteriores al pago (US7–US10): confirmar reservas pagadas y
+      // marcar facturas electrónicas saldadas. Best-effort: no rompen el webhook.
+      try {
+        await service.rpc('sync_reservation_payments', { p_community_id: intent.community_id });
+      } catch {
+        // sin efecto: se reintenta en el siguiente pago
+      }
+      try {
+        await service.rpc('sync_fiscal_invoice_payments', { p_community_id: intent.community_id });
+      } catch {
+        // sin efecto: se reintenta en el siguiente pago
+      }
       const summary = data as Record<string, unknown>;
       return {
         status: 200,

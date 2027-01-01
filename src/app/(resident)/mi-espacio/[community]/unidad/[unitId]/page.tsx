@@ -56,6 +56,25 @@ export default async function StatementPage({
   const statement = await loadUnitStatement(supabase, unitId, from, to, community);
   if (!statement) notFound();
 
+  // Documentos fiscales de la unidad (US10): la RLS limita al residente a sus unidades.
+  const { data: invoicesData } = await supabase
+    .from('fiscal_invoices')
+    .select('id, invoice_number, doc_type, status, total_cents, issued_at, cufe, paid_at')
+    .eq('community_id', community)
+    .eq('unit_id', unitId)
+    .order('created_at', { ascending: false })
+    .limit(20);
+  const invoices = (invoicesData ?? []) as unknown as Array<{
+    id: string;
+    invoice_number: string;
+    doc_type: string;
+    status: string;
+    total_cents: number | string;
+    issued_at: string;
+    cufe: string | null;
+    paid_at: string | null;
+  }>;
+
   return (
     <main className="mx-auto max-w-3xl px-5 py-10">
       <Link
@@ -191,6 +210,53 @@ export default async function StatementPage({
           </tbody>
         </table>
       </div>
+
+      {invoices.length > 0 ? (
+        <section className="mt-6" data-testid="statement-invoices">
+          <h2 className="font-serif text-xl tracking-tight">Facturas electrónicas</h2>
+          <div className="mt-2 space-y-2">
+            {invoices.map((invoice) => (
+              <div
+                key={invoice.id}
+                className="flex flex-wrap items-center gap-3 rounded-lg border border-line bg-surface/50 px-3 py-2"
+                data-testid="resident-invoice-row"
+                data-invoice-id={invoice.id}
+                data-status={invoice.status}
+              >
+                <span className="font-mono text-xs text-primary">{invoice.invoice_number}</span>
+                <span className="text-xs text-muted">
+                  {invoice.doc_type === 'credit_note' ? 'Nota de crédito' : 'Factura'} ·{' '}
+                  {invoice.issued_at.slice(0, 10)} · {formatCents(Number(invoice.total_cents), statement.currency)}
+                </span>
+                <span className="text-xs font-semibold text-foreground">
+                  {invoice.status === 'authorized' ? 'Autorizada' : invoice.status}
+                  {invoice.paid_at ? ' · Pagada' : ''}
+                </span>
+                <span className="ml-auto flex gap-3 text-xs">
+                  <a
+                    href={`/api/fiscal-invoices/${invoice.id}/pdf`}
+                    target="_blank"
+                    rel="noreferrer"
+                    data-testid="invoice-pdf-link"
+                    className="font-semibold text-primary hover:underline"
+                  >
+                    PDF
+                  </a>
+                  {invoice.cufe ? (
+                    <a
+                      href={`/api/fiscal-invoices/${invoice.id}/xml`}
+                      data-testid="invoice-xml-link"
+                      className="font-semibold text-primary hover:underline"
+                    >
+                      XML
+                    </a>
+                  ) : null}
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : null}
     </main>
   );
 }
