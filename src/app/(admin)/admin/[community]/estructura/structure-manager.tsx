@@ -360,7 +360,7 @@ export function StructureManager({
             propietarios y coeficientes de una vez.
           </CardDescription>
         ) : (
-          <div className="mt-4 overflow-x-auto">
+          <div className="mt-4 overflow-x-auto" tabIndex={0}>
             <table className="w-full text-left text-sm" data-testid="units-table">
               <thead className="text-[11px] uppercase tracking-wide text-muted">
                 <tr>
@@ -461,7 +461,7 @@ export function StructureManager({
                 </ul>
               ) : null}
               {preview.preview.rows.length > 0 ? (
-                <div className="mt-3 overflow-x-auto">
+                <div className="mt-3 overflow-x-auto" tabIndex={0}>
                   <table className="w-full text-left text-xs">
                     <thead className="text-[10px] uppercase tracking-wide text-muted">
                       <tr>

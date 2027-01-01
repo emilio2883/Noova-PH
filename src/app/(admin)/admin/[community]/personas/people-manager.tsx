@@ -213,7 +213,7 @@ export function PeopleManager({
             aparecerán aquí con sus roles y unidades.
           </CardDescription>
         ) : (
-          <div className="mt-4 overflow-x-auto">
+          <div className="mt-4 overflow-x-auto" tabIndex={0}>
             <table className="w-full text-left text-sm" data-testid="people-table">
               <thead className="text-[11px] uppercase tracking-wide text-muted">
                 <tr>

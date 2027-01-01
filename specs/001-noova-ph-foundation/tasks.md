@@ -154,11 +154,11 @@ description: "Tasks for Noova PH Fase 1 (núcleo, pagos y copiloto agéntico)"
 
 ## Phase 9: Polish, piloto y convergencia
 
-- [ ] T064 [P] Accesibilidad WCAG 2.2 AA y Lighthouse ≥ 90 en login, estado de cuenta, pago y PQRS; pruebas con teclado y lector
-- [ ] T065 [P] Seguridad: revisión de RLS, rate-limit, headers, secretos, dependencias, gitleaks; checklist P0
-- [ ] T066 [P] Documentación: `README` de la app, runbook de onboarding del piloto, checklist legal D8 y guion de demo
-- [ ] T067 Ejecutar `speckit.converge` contra `spec.md`, cerrar brechas y actualizar `CHANGELOG.md`
-- [ ] T068 Validar `quickstart.md` de punta a punta con la PH piloto y registrar métricas de SC-001…SC-012
+- [x] T064 [P] Accesibilidad WCAG 2.2 AA y Lighthouse ≥ 90 en login, estado de cuenta, pago y PQRS; pruebas con teclado y lector — axe-core en `tests/e2e/a11y.spec.ts` (WCAG 2.2 AA), token `--color-primary-foreground` (contraste), landmarks y skip link, `tabIndex` en contenedores scrollables; Lighthouse se mide en staging con el procedimiento de `docs/piloto/registro-metricas.md`
+- [x] T065 [P] Seguridad: revisión de RLS, rate-limit, headers, secretos, dependencias, gitleaks; checklist P0 — `src/lib/security/{headers,rate-limit}.ts` + `next.config.ts` + `src/proxy.ts` (CSP, cabeceras, 429), `scripts/check-rls.mjs` (`npm run check:rls` en CI), `docs/security/p0-checklist.md`, ADR-0002
+- [x] T066 [P] Documentación: `README` de la app, runbook de onboarding del piloto, checklist legal D8 y guion de demo — `docs/runbooks/onboarding-piloto.md`, `docs/legal/checklist-legal-d8.md`, `docs/demo/guion-demo.md`, `docs/piloto/registro-metricas.md`
+- [x] T067 Ejecutar `speckit.converge` contra `spec.md`, cerrar brechas y actualizar `CHANGELOG.md` — `specs/001-noova-ph-foundation/convergence.md` (FR-001…FR-062 y SC-001…SC-012), brechas priorizadas P1/P2/P3, `CHANGELOG.md` actualizado
+- [ ] T068 Validar `quickstart.md` de punta a punta con la PH piloto y registrar métricas de SC-001…SC-012 — plantilla y procedimiento listos en `docs/piloto/registro-metricas.md`; ejecución pendiente con la PH piloto real (operación, no código)
 
 ---
 

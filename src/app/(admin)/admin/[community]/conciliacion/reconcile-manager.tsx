@@ -220,7 +220,7 @@ export function ReconcileManager({
           <h2 className="font-serif text-xl tracking-tight">
             Propuestas de conciliación · {result.statement.file_name}
           </h2>
-          <div className="mt-3 overflow-x-auto rounded-lg border border-line">
+          <div className="mt-3 overflow-x-auto rounded-lg border border-line" tabIndex={0}>
             <table className="w-full text-left text-sm" data-testid="reconcile-proposals">
               <thead className="bg-surface/70 text-xs uppercase tracking-wide text-muted">
                 <tr>
@@ -295,7 +295,7 @@ export function ReconcileManager({
         {existingTransactions.length === 0 ? (
           <p className="mt-2 text-sm text-muted">Aún no has importado extractos.</p>
         ) : (
-          <div className="mt-3 overflow-x-auto rounded-lg border border-line">
+          <div className="mt-3 overflow-x-auto rounded-lg border border-line" tabIndex={0}>
             <table className="w-full text-left text-sm" data-testid="reconcile-existing">
               <thead className="bg-surface/70 text-xs uppercase tracking-wide text-muted">
                 <tr>

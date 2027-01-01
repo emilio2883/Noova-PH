@@ -26,6 +26,8 @@ jobs:
         uses: actions/checkout@v7
       - name: Verify required docs and spec sections
         run: node scripts/check-docs.mjs
+      - name: Verify RLS coverage (static audit)
+        run: node scripts/check-rls.mjs
 
   quality:
     name: quality (lint + types + unit + build)

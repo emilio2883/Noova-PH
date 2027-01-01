@@ -313,7 +313,7 @@ export default async function DashboardPage({
               Sin movimientos para este KPI en el corte seleccionado.
             </p>
           ) : (
-            <div className="mt-3 overflow-x-auto rounded-lg border border-line">
+            <div className="mt-3 overflow-x-auto rounded-lg border border-line" tabIndex={0}>
               <table className="w-full text-left text-sm">
                 <thead className="bg-surface/70 text-xs uppercase tracking-wide text-muted">
                   <tr>

@@ -1,6 +1,6 @@
 # Quickstart — Noova PH (Fase 1)
 
-**Estado actual**: Fundaciones (T001–T017), US1 · Comunidad (T018–T024), US2 · Facturación (T025–T031), US3 · Pagos (T032–T040), US4 · Panel/junta/auditoría (T041–T045), US5/US6 · Agentes (T046–T057) y P2 · US7–US10 (T058–T063) implementadas; la app Next.js y la base Supabase local se levantan con los comandos de abajo (Supabase local requiere Docker). Para los crons define `CRON_SECRET` y llama `POST /api/cron/late-fees` (mora) o `POST /api/cron/ticket-surveys` (encuestas PQRS a las 24 h del cierre) con `Authorization: Bearer *** Los pagos usan el PSP simulado por defecto en desarrollo (`PAYMENTS_PROVIDER=mock`); en producción configura `PAYMENTS_PROVIDER=yappy|paguelofacil` y sus credenciales. La facturación electrónica usa el PAC simulado determinista por defecto (`PAC_PROVIDER=mock`); en producción configura `PAC_PROVIDER=http` con `PAC_API_URL` y `PAC_API_KEY`.
+**Estado actual**: Fundaciones (T001–T017), US1 · Comunidad (T018–T024), US2 · Facturación (T025–T031), US3 · Pagos (T032–T040), US4 · Panel/junta/auditoría (T041–T045), US5/US6 · Agentes (T046–T057) y P2 · US7–US10 (T058–T063) implementadas; la app Next.js y la base Supabase local se levantan con los comandos de abajo (Supabase local requiere Docker). Para los crons define `CRON_SECRET` y llama `POST /api/cron/late-fees` (mora) o `POST /api/cron/ticket-surveys` (encuestas PQRS a las 24 h del cierre) con `Authorization: Bearer *** Los pagos usan el PSP simulado por defecto en desarrollo (`PAYMENTS_PROVIDER=mock`); en producción configura `PAYMENTS_PROVIDER=yappy|paguelofacil` y sus credenciales. La facturación electrónica usa el PAC simulado determinista por defecto (`PAC_PROVIDER=mock`); en producción configura `PAC_PROVIDER=http` con `PAC_API_URL` y `PAC_API_KEY`. **Pulido (T064–T067) cerrado**: accesibilidad WCAG 2.2 AA automatizada con axe-core (`tests/e2e/a11y.spec.ts`), CSP/cabeceras/rate-limit de borde (`src/lib/security/`, `next.config.ts`, `src/proxy.ts`), auditoría estática de RLS (`npm run check:rls`), runbook de onboarding (`docs/runbooks/onboarding-piloto.md`), checklist legal D8, guion de demo y convergencia (`specs/001-noova-ph-foundation/convergence.md`). Queda pendiente T068: ejecutar el piloto real y llenar `docs/piloto/registro-metricas.md`.
 
 ## Prerrequisitos
 
@@ -37,6 +37,7 @@ npm run test:integration   # RLS, ledger, pagos
 npm run test:e2e           # Playwright
 npm run test:evals         # agentes (si LITELLM_* está configurado)
 node scripts/check-docs.mjs
+npm run check:rls          # auditoría estática de RLS (tablas/políticas/community_id)
 ```
 
 ## Cuentas del seed

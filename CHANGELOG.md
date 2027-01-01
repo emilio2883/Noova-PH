@@ -4,6 +4,14 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [No publicado]
 
+### Añadido — Fase 1 · Pulido, seguridad y documentación (T064–T067)
+
+- **Accesibilidad (T064 / SC-010)**: test e2e con `@axe-core/playwright` (`tests/e2e/a11y.spec.ts`) que exige 0 violaciones WCAG 2.2 AA (tags `wcag2a/2aa/21a/21aa/22aa`) en login, registro, onboarding, panel admin, aceptación de invitación, mi espacio, estado de cuenta, pago, checkout, PQRS residente y PQRS admin; token `--color-primary-foreground` (contraste de botones primarios), landmark `<main>` en auth, skip link «Saltar al contenido» en el panel, `tabIndex` en 15 contenedores con scroll horizontal, `viewport.themeColor`.
+- **Seguridad de borde (T065)**: `src/lib/security/headers.ts` (CSP con `connect-src` a Supabase, `frame-ancestors 'none'`, sin `unsafe-eval` en producción; HSTS, `X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, COOP) aplicado vía `next.config.ts`; rate-limit de ventana fija por IP + bucket en `src/proxy.ts` (`/api/chat` 40/min, invitaciones 60, pagos 120, recibos 120, API 1200; webhooks y cron exentos) con respuesta 429 `RATE_LIMITED`; 10 tests unitarios nuevos (`tests/unit/security.test.ts`); ADR-0002.
+- **Auditoría estática de RLS**: `scripts/check-rls.mjs` (`npm run check:rls`, step nuevo en el job `spec + docs check`): 47 tablas, RLS en 47/47, 46 con políticas + `psp_events` solo-service, todas las tablas de dominio con `community_id`.
+- **Documentación (T066)**: `docs/runbooks/onboarding-piloto.md` (onboarding completo, variables, crons, verificación de salida, rollback), `docs/legal/checklist-legal-d8.md` (Ley 284/2022, Ley 81/2019, SFEP/DGI, brechas legales), `docs/demo/guion-demo.md` (demo de 12 minutos), `docs/piloto/registro-metricas.md` (plantilla SC-001…SC-012 y operativas), `docs/security/p0-checklist.md` (checklist P0/P1 con evidencia).
+- **Convergencia (T067)**: `specs/001-noova-ph-foundation/convergence.md` con la matriz FR-001…FR-062 (52 implementados, 10 parciales, 3 diferidos por D2 + FR-060) y SC-001…SC-012, brechas priorizadas P1/P2/P3. `check-docs` exige los documentos nuevos.
+
 ### Añadido — Fase 1 · US5/US6 · Asistente de residentes y copiloto del administrador con aprobaciones (T046–T057)
 
 - **Runtime de agentes** (`src/modules/agents/{llm,orchestrator,tools,policies,rag,expense-extract}.ts`): gateway LiteLLM OpenAI-compatible con `MockLlmClient` determinista para dev/tests/evals, bucle de tool-calls con límite de pasos y fallback de modelo, 13 herramientas con esquema Zod y policy engine (rol + verificación + riesgo), RAG con troceado por páginas y embeddings hash 64d.

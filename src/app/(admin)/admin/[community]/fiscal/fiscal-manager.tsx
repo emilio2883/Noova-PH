@@ -234,7 +234,7 @@ export function FiscalManager({
 
       <section>
         <h2 className="font-serif text-xl tracking-tight">Cargos recientes</h2>
-        <div className="mt-2 overflow-x-auto rounded-lg border border-line">
+        <div className="mt-2 overflow-x-auto rounded-lg border border-line" tabIndex={0}>
           <table className="w-full text-left text-sm" data-testid="fiscal-charges-table">
             <thead className="bg-surface/70 text-xs uppercase tracking-wide text-muted">
               <tr>
@@ -293,7 +293,7 @@ export function FiscalManager({
             Aún no se han emitido facturas electrónicas.
           </p>
         ) : (
-          <div className="mt-2 overflow-x-auto rounded-lg border border-line">
+          <div className="mt-2 overflow-x-auto rounded-lg border border-line" tabIndex={0}>
             <table className="w-full text-left text-sm" data-testid="fiscal-invoices-table">
               <thead className="bg-surface/70 text-xs uppercase tracking-wide text-muted">
                 <tr>

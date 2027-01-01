@@ -131,7 +131,7 @@ export default async function AdminPqrsPage({
           Aún no hay tickets en esta PH.
         </p>
       ) : (
-        <div className="mt-5 overflow-x-auto rounded-lg border border-line">
+        <div className="mt-5 overflow-x-auto rounded-lg border border-line" tabIndex={0}>
           <table className="w-full text-left text-sm" data-testid="pqrs-table">
             <thead className="bg-surface/70 text-xs uppercase tracking-wide text-muted">
               <tr>
