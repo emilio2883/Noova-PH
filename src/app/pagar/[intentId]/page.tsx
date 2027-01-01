@@ -25,6 +25,7 @@ type IntentRow = {
   status: string;
   provider_ref: string | null;
   checkout_url: string | null;
+  qr_data: string | null;
   expires_at: string;
   units: { code: string } | null;
   communities: { name: string } | null;
@@ -57,7 +58,7 @@ export default async function CheckoutPage({ params }: { params: Promise<{ inten
   const { data: intentData } = await supabase
     .from('payment_intents')
     .select(
-      'id, community_id, unit_id, provider, method, amount_cents, fee_cents, fee_payer, charge_cents, net_cents, currency, status, provider_ref, checkout_url, expires_at, units(code), communities(name)',
+      'id, community_id, unit_id, provider, method, amount_cents, fee_cents, fee_payer, charge_cents, net_cents, currency, status, provider_ref, checkout_url, qr_data, expires_at, units(code), communities(name)',
     )
     .eq('id', intentId)
     .maybeSingle();
@@ -95,6 +96,17 @@ export default async function CheckoutPage({ params }: { params: Promise<{ inten
   }
 
   const feePayerLabel = intent.fee_payer === 'resident' ? 'la paga el residente' : 'la absorbe la comunidad';
+
+  // FR-025: si el PSP entrega payload QR (p. ej. Yappy), se renderiza en el checkout.
+  let qrSvg: string | null = null;
+  if (intent.status === 'pending' && intent.qr_data) {
+    try {
+      const QRCode = (await import('qrcode')).default;
+      qrSvg = await QRCode.toString(intent.qr_data, { type: 'svg', margin: 1, width: 200 });
+    } catch {
+      qrSvg = null;
+    }
+  }
 
   return (
     <main className="mx-auto max-w-xl px-5 py-10">
@@ -136,6 +148,13 @@ export default async function CheckoutPage({ params }: { params: Promise<{ inten
 
       {intent.status === 'pending' ? (
         <section className="mt-5 rounded-lg border border-line bg-surface/40 px-4 py-4">
+          {qrSvg ? (
+            <div
+              className="mb-3 inline-block rounded-md bg-white p-2"
+              data-testid="pay-qr"
+              dangerouslySetInnerHTML={{ __html: qrSvg }}
+            />
+          ) : null}
           {intent.provider === 'mock' ? (
             <>
               <p className="text-sm text-muted">

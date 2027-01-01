@@ -20,7 +20,8 @@ npm install
 cp .env.example .env.local
 # completar: NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY,
 # SUPABASE_SERVICE_ROLE_KEY, LITELLM_BASE_URL, LITELLM_API_KEY,
-# WHATSAPP_*, PSP_* (Yappy/PagueloFácil/Tilopay), PAC_* (PAC_PROVIDER/PAC_API_URL/PAC_API_KEY), APP_URL
+# WHATSAPP_*, PSP_* (Yappy/PagueloFácil/Tilopay), PAC_* (PAC_PROVIDER/PAC_API_URL/PAC_API_KEY),
+# VAPID_PUBLIC_KEY/VAPID_PRIVATE_KEY/NEXT_PUBLIC_VAPID_PUBLIC_KEY (Web Push opcional), APP_URL
 
 # 3. Base local + migraciones + seed
 npx supabase start

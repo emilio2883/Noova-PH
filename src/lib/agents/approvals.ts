@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { writeAgentAudit } from '@/lib/agents/audit';
+import { dispatchPendingPush } from '@/lib/ops/push';
 import {
   canApproveAction,
   type AgentRole,
@@ -202,6 +203,8 @@ export async function decideAgentAction(
       const draftId = String(action.args.draft_id ?? '');
       const published = await service.rpc('publish_announcement', { p_announcement_id: draftId });
       if (published.error) throw new Error(published.error.message);
+      // FR-040: despachar el Web Push encolado por la RPC (skipped si no hay VAPID).
+      await dispatchPendingPush(service, action.communityId, draftId);
       const execution = published.data as Record<string, unknown>;
       const finalAction = await settleExecution(service, action, actor, execution, null, options.requestId);
       return { action: finalAction, execution };

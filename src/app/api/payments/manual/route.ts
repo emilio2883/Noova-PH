@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { getCommunityRole } from '@/lib/api/community-access';
 import { apiError, errorResponse, jsonOk, readJsonBody, requireApiContext } from '@/lib/api/http';
 import { DomainValidationError } from '@/lib/errors';
+import { createServiceClient } from '@/lib/payments/supabase-admin';
 import { assertIsoDate } from '@/modules/billing/late-fees';
 import { isAdminRole } from '@/modules/communities/members';
 
@@ -23,6 +24,8 @@ export async function POST(request: Request) {
     reference?: string;
     paid_at?: string;
     idempotency_key?: string;
+    attachment_path?: string;
+    attachment_name?: string;
   }>(request);
   if (!body.ok) return body.response;
 
@@ -76,6 +79,33 @@ export async function POST(request: Request) {
       p_paid_at: paidAt,
     });
     if (error) return errorResponse(error);
+
+    // Evidencia adjunta (FR-032): el archivo ya vive en Storage bajo la PH;
+    // aquí se asocia al pago recién creado.
+    const attachmentPath =
+      typeof body.data.attachment_path === 'string' ? body.data.attachment_path.trim() : '';
+    if (attachmentPath.startsWith(`${unit.community_id}/`)) {
+      const service = createServiceClient();
+      if (service) {
+        const paymentRow = await service
+          .from('payments')
+          .select('id')
+          .eq('community_id', unit.community_id)
+          .eq('provider_ref', reference)
+          .maybeSingle();
+        const paymentId = (paymentRow.data as { id?: string } | null)?.id;
+        if (paymentId) {
+          await service.from('payment_evidence').insert({
+            community_id: unit.community_id,
+            payment_id: paymentId,
+            file_path: attachmentPath.slice(0, 400),
+            file_name: (body.data.attachment_name ?? 'comprobante').slice(0, 200),
+            uploaded_by_person_id: null,
+          });
+        }
+      }
+    }
+
     // Confirmar reservas pagadas y facturas saldadas tras un pago manual (US8/US10).
     await supabase.rpc('sync_reservation_payments', { p_community_id: unit.community_id });
     await supabase.rpc('sync_fiscal_invoice_payments', { p_community_id: unit.community_id });

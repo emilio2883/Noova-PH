@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { DomainValidationError } from '@/lib/errors';
 import { dispatchPendingWhatsApp } from '@/lib/ops/notifications';
+import { dispatchPendingPush } from '@/lib/ops/push';
 
 export interface CreateAnnouncementInput {
   communityId: string;
@@ -14,7 +15,11 @@ export interface CreateAnnouncementInput {
 export interface CreateAnnouncementResult {
   id: string;
   status: 'draft' | 'published';
-  notified?: { pwa: number; whatsapp: { sent: number; skipped: number; failed: number } };
+  notified?: {
+    pwa: number;
+    whatsapp: { sent: number; skipped: number; failed: number };
+    push?: { sent: number; skipped: number; failed: number };
+  };
 }
 
 /**
@@ -57,5 +62,6 @@ export async function createAnnouncement(
   const published = await service.rpc('publish_announcement', { p_announcement_id: id });
   if (published.error) throw new Error(published.error.message);
   const whatsapp = await dispatchPendingWhatsApp(service, input.communityId, id);
-  return { id, status: 'published', notified: { pwa: 0, whatsapp } };
+  const push = await dispatchPendingPush(service, input.communityId, id);
+  return { id, status: 'published', notified: { pwa: 0, whatsapp, push } };
 }

@@ -3,7 +3,9 @@ import { apiError, errorResponse, jsonOk, readJsonBody, requireApiContext } from
 import { dateInPanama } from '@/modules/billing/statement';
 import { isAdminRole } from '@/modules/communities/members';
 import {
+  isOfxStatement,
   parseBankStatementCsv,
+  parseOfxBankStatement,
   proposeMatches,
   summarizeProposals,
   type ReconciliationCandidate,
@@ -54,7 +56,8 @@ export async function POST(request: Request, { params }: RouteParams) {
   if (!body.ok) return body.response;
 
   const csv = typeof body.data.csv === 'string' ? body.data.csv : '';
-  const parsed = parseBankStatementCsv(csv);
+  const ofx = isOfxStatement(csv);
+  const parsed = ofx ? parseOfxBankStatement(csv) : parseBankStatementCsv(csv);
   if (parsed.errors.length > 0) {
     return apiError(422, 'DOMAIN_RULE', 'El extracto tiene errores de formato', { errors: parsed.errors });
   }
@@ -64,7 +67,7 @@ export async function POST(request: Request, { params }: RouteParams) {
 
   const { data, error } = await supabase.rpc('import_bank_statement', {
     p_community_id: id,
-    p_file_name: (body.data.file_name ?? '').trim() || 'extracto.csv',
+    p_file_name: (body.data.file_name ?? '').trim() || (ofx ? 'extracto.ofx' : 'extracto.csv'),
     p_rows: parsed.rows.map((row) => ({
       date: row.date,
       description: row.description,

@@ -4,6 +4,16 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [No publicado]
 
+### Añadido — P2-B · Cierre de brechas: PWA instalable, Web Push, OFX/contracargo, adjuntos, QR, calendario y convocatorias
+
+- **Migración `0012_p2_operations.sql`**: tabla `push_subscriptions` (RLS del titular), `publish_announcement` actualizada para encolar notificación `push` por miembro además de pwa/whatsapp, `expense_drafts.cost_center`, tabla `payment_evidence` (RLS por unidad/staff), bucket privado `attachments` (10 MB; PDF/PNG/JPEG/WebP) con políticas de Storage por `community_id` (subida de miembros, lectura staff/junta o del cargador).
+- **PWA instalable (FR-039)**: `public/manifest.webmanifest`, iconos 192/512 (`public/icons/`), `public/sw.js` (offline fallback + push + notificationclick), página `/offline`, componente `PwaRegister` (solo producción) y metadata `manifest`/`appleWebApp`/icons; `viewport.themeColor`.
+- **Web Push (FR-040)**: `src/modules/notifications/web-push.ts` (`buildPushPayload`, `createWebPushSender` con VAPID o inyectable), `src/lib/ops/push.ts` (`dispatchPendingPush`; sin VAPID o sin suscripción queda `skipped`), API `POST/DELETE /api/push/subscriptions`, componente `PushToggle` en Comunicados; `createAnnouncement` y la aprobación del copiloto despachan el push.
+- **Pagos**: `parseOfxBankStatement` + detección OFX en el importador de extractos (FR-030); `POST /api/payments/:id/chargeback` con reversión y auditoría `payment.chargeback` (FR-033); `POST /api/attachments` y evidencia adjunta en `/api/payments/manual` (FR-032); render SVG del QR del PSP en el checkout con `qrcode` (FR-025).
+- **Reservas**: calendario mensual navegable (`?mes=YYYY-MM`, `modules/ops/calendar.ts`) en la página del residente (FR-044).
+- **Asambleas**: `src/modules/assembly/convocation.ts` (validación de anticipación 10–20 días, fecha de convocatoria, hora de Panamá, segunda convocatoria +1 h, texto con Ley 284 y agenda), PDF con pdfkit y `POST /api/communities/:id/assemblies/convocation` auditado.
+- **Tests**: `tests/unit/p2-operations.test.ts` (224 unitarios en total, 19 archivos), `tests/e2e/p2-b.spec.ts`, expectativas de US9 actualizadas para el canal `push`; `convergence.md` al día (54 ✅ · 5 parciales · 3 diferidos; P2 residual listado).
+
 ### Añadido — P2-A · Cierre de brechas: cumplimiento y configuración (Ley 81, planes SaaS, horario de agentes, vehículos, política de comisión)
 
 - **Migración `0011_p2_compliance.sql`**: `data_subject_requests` (Ley 81) con RLS; RPCs `export_my_data`, `request_data_erasure`, `resolve_data_request`; columnas `communities.fee_payer_default` y `communities.plan` (`free/pro/volume`) + `trial_ends_at` por defecto a 30 días; RPC `community_subscription`; trigger `units_enforce_plan_limit` (límite de 15 unidades activas en Free tras la prueba); horario de agentes en `community_ai_settings` (`agent_hours_enabled/start/end`); tabla `vehicles` (placa única por PH, FK a unidad, RLS por unidad/staff).

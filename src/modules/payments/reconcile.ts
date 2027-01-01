@@ -307,6 +307,59 @@ export function proposeMatches(
   });
 }
 
+/** Detecta si el contenido es un extracto OFX (SGML/XML de banca). */
+export function isOfxStatement(content: string): boolean {
+  return /<OFX>/i.test(content) || /^OFXHEADER\s*:/im.test(content);
+}
+
+function ofxDate(value: string): string | null {
+  const match = /^(\d{4})(\d{2})(\d{2})/.exec(value.trim());
+  if (!match) return null;
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+  return `${match[1]}-${match[2]}-${match[3]}`;
+}
+
+/**
+ * Parser OFX (FR-030): cada bloque <STMTTRN> aporta fecha (DTPOSTED), monto
+ * firmado (TRNAMT), descripción (NAME/MEMO) y referencia (FITID).
+ */
+export function parseOfxBankStatement(ofx: string): BankCsvParseResult {
+  const rows: BankRowInput[] = [];
+  const errors: BankRowError[] = [];
+  const blocks = ofx.match(/<STMTTRN>[\s\S]*?<\/STMTTRN>/gi) ?? [];
+  if (blocks.length === 0) {
+    return { rows, errors: [{ line: 1, message: 'El OFX no contiene transacciones <STMTTRN>' }] };
+  }
+  blocks.forEach((block, index) => {
+    const line = index + 1;
+    const tag = (name: string): string => {
+      const match = new RegExp(`<${name}>\\s*([^<\\r\\n]+)`, 'i').exec(block);
+      return match ? (match[1] ?? '').trim() : '';
+    };
+    const date = ofxDate(tag('DTPOSTED'));
+    if (!date) {
+      errors.push({ line, message: 'Fecha OFX inválida (DTPOSTED)' });
+      return;
+    }
+    let amountCents: number | null = null;
+    try {
+      amountCents = parseSignedCents(tag('TRNAMT'));
+    } catch {
+      amountCents = null;
+    }
+    if (amountCents === null || amountCents === 0 || Number.isNaN(amountCents)) {
+      errors.push({ line, message: `Monto OFX inválido: ${tag('TRNAMT') || '—'}` });
+      return;
+    }
+    const description = (tag('NAME') || tag('MEMO') || 'Movimiento bancario').slice(0, 120);
+    const fitId = tag('FITID');
+    rows.push({ date, description, amountCents, reference: fitId ? fitId.slice(0, 60) : null });
+  });
+  return { rows, errors };
+}
+
 export function summarizeProposals(proposals: readonly MatchProposal[]): Record<ProposalStatus, number> {
   const summary: Record<ProposalStatus, number> = {
     matched: 0,
