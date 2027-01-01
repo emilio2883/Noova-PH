@@ -12,6 +12,7 @@ import {
 } from '@/modules/agents/orchestrator';
 import { STAFF_ROLES, type AgentRole } from '@/modules/agents/policies';
 import { LLM_TOOL_SPECS } from '@/modules/agents/tools';
+import { AI_OFF_HOURS_REPLY } from '@/modules/agents/schedule';
 import { AI_LIMIT_REPLY, AI_PAUSED_REPLY, creditsForCostMicros } from '@/modules/saas/ai-credits';
 
 export type AgentChannel = 'pwa' | 'admin_web' | 'whatsapp';
@@ -75,7 +76,11 @@ export async function handleChatInbound(input: ChatInboundInput): Promise<ChatRe
 
   const usage = await getAiAvailability(service, input.communityId, now);
   if (!usage.availability.available) {
-    const reply = usage.availability.degraded ? AI_LIMIT_REPLY : AI_PAUSED_REPLY;
+    const reply = usage.availability.offHours
+      ? AI_OFF_HOURS_REPLY
+      : usage.availability.degraded
+        ? AI_LIMIT_REPLY
+        : AI_PAUSED_REPLY;
     await persistMessage(service, input.conversationId, input.communityId, 'assistant', reply);
     await writeAgentAudit(service, {
       communityId: input.communityId,

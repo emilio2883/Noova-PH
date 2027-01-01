@@ -11,6 +11,7 @@ import {
   DEFAULT_MONTHLY_CREDIT_CENTS,
   evaluateCreditState,
 } from '@/modules/saas/ai-credits';
+import { AiScheduleForm } from './ai-schedule-form';
 import { ApprovalsPanel, type AgentActionRaw } from './approvals-panel';
 import { KnowledgeUpload } from './knowledge-upload';
 
@@ -92,7 +93,7 @@ export default async function AgentHubPage({
       .gte('created_at', monthStart),
     supabase
       .from('community_ai_settings')
-      .select('paused, monthly_credit_cents')
+      .select('paused, monthly_credit_cents, agent_hours_enabled, agent_hours_start, agent_hours_end')
       .eq('community_id', community)
       .maybeSingle(),
   ]);
@@ -103,7 +104,13 @@ export default async function AgentHubPage({
   const usageRows = (usageResult.data ?? []) as Array<{ credits_cents: number | string; cost_micros: number | string }>;
   const usedCreditsCents = usageRows.reduce((sum, row) => sum + Number(row.credits_cents ?? 0), 0);
   const usedCostMicros = usageRows.reduce((sum, row) => sum + Number(row.cost_micros ?? 0), 0);
-  const settingsRow = settingsResult.data as { paused?: boolean; monthly_credit_cents?: number | string } | null;
+  const settingsRow = settingsResult.data as {
+    paused?: boolean;
+    monthly_credit_cents?: number | string;
+    agent_hours_enabled?: boolean;
+    agent_hours_start?: number | string;
+    agent_hours_end?: number | string;
+  } | null;
   const monthlyCreditCents =
     settingsRow?.monthly_credit_cents !== undefined && settingsRow?.monthly_credit_cents !== null
       ? Number(settingsRow.monthly_credit_cents)
@@ -165,6 +172,14 @@ export default async function AgentHubPage({
               el asistente se degrada con un mensaje claro.
             </p>
           </section>
+          <div className="mt-4">
+            <AiScheduleForm
+              communityId={community}
+              enabled={Boolean(settingsRow?.agent_hours_enabled)}
+              startHour={Number(settingsRow?.agent_hours_start ?? 0)}
+              endHour={Number(settingsRow?.agent_hours_end ?? 24)}
+            />
+          </div>
         </aside>
       </div>
 

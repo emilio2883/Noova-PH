@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils';
 const ITEMS = [
   { segment: 'dashboard', label: 'Dashboard' },
   { segment: 'estructura', label: 'Estructura' },
+  { segment: 'vehiculos', label: 'Vehículos' },
   { segment: 'personas', label: 'Personas e invitaciones' },
   { segment: 'finanzas', label: 'Finanzas y facturación' },
   { segment: 'conciliacion', label: 'Conciliación bancaria' },

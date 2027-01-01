@@ -4,6 +4,7 @@ import {
   evaluateAiAvailability,
   type AiAvailability,
 } from '@/modules/saas/ai-credits';
+import { isWithinAgentHours } from '@/modules/agents/schedule';
 
 /**
  * Inicio del mes calendario en America/Panama (UTC-5 fijo, sin horario de
@@ -60,10 +61,10 @@ export async function getAiAvailability(
   now: Date = new Date(),
 ): Promise<AiUsageSummary> {
   const monthStart = panamaMonthStartIso(now);
-  const [settingsResult, usageResult] = await Promise.all([
+  const [settingsResult, usageResult, communityResult] = await Promise.all([
     service
       .from('community_ai_settings')
-      .select('paused, monthly_credit_cents')
+      .select('paused, monthly_credit_cents, agent_hours_enabled, agent_hours_start, agent_hours_end')
       .eq('community_id', communityId)
       .maybeSingle(),
     service
@@ -71,8 +72,15 @@ export async function getAiAvailability(
       .select('credits_cents, cost_micros')
       .eq('community_id', communityId)
       .gte('created_at', monthStart),
+    service.from('communities').select('timezone').eq('id', communityId).maybeSingle(),
   ]);
-  const settingsRow = settingsResult.data as { paused?: boolean; monthly_credit_cents?: number | string } | null;
+  const settingsRow = settingsResult.data as {
+    paused?: boolean;
+    monthly_credit_cents?: number | string;
+    agent_hours_enabled?: boolean;
+    agent_hours_start?: number | string;
+    agent_hours_end?: number | string;
+  } | null;
   const monthlyCreditCents =
     settingsRow?.monthly_credit_cents !== undefined && settingsRow?.monthly_credit_cents !== null
       ? Number(settingsRow.monthly_credit_cents)
@@ -81,8 +89,29 @@ export async function getAiAvailability(
   const rows = (usageResult.data ?? []) as Array<{ credits_cents?: number | string; cost_micros?: number | string }>;
   const usedCreditsCents = rows.reduce((sum, row) => sum + Number(row.credits_cents ?? 0), 0);
   const usedCostMicros = rows.reduce((sum, row) => sum + Number(row.cost_micros ?? 0), 0);
+  const availability = evaluateAiAvailability({ paused, monthlyCreditCents }, usedCreditsCents);
+  const schedule = {
+    enabled: Boolean(settingsRow?.agent_hours_enabled),
+    startHour: Number(settingsRow?.agent_hours_start ?? 0),
+    endHour: Number(settingsRow?.agent_hours_end ?? 24),
+  };
+  const timezone = (communityResult.data as { timezone?: string } | null)?.timezone ?? 'America/Panama';
+  if (availability.available && !isWithinAgentHours(schedule, now, timezone)) {
+    return {
+      availability: {
+        ...availability,
+        available: false,
+        degraded: false,
+        reason: 'El asistente está fuera de su horario de atención',
+        offHours: true,
+      },
+      usedCreditsCents,
+      monthlyCreditCents,
+      usedCostMicros,
+    };
+  }
   return {
-    availability: evaluateAiAvailability({ paused, monthlyCreditCents }, usedCreditsCents),
+    availability,
     usedCreditsCents,
     monthlyCreditCents,
     usedCostMicros,
