@@ -6,13 +6,15 @@ import {
   readJsonBody,
   requireApiContext,
 } from '@/lib/api/http';
+import { DomainValidationError } from '@/lib/errors';
 import { validateCommunityConfig } from '@/modules/communities/communities';
 import { isAdminRole } from '@/modules/communities/members';
+import { isSaasPlan } from '@/modules/saas/plans';
 
 type RouteParams = { params: Promise<{ id: string }> };
 
 const SELECT_FIELDS =
-  'id, name, legal_name, ruc, province, currency, timezone, due_day, late_fee_bps, reserve_rate_bps, status, trial_ends_at';
+  'id, name, legal_name, ruc, province, currency, timezone, due_day, late_fee_bps, reserve_rate_bps, status, trial_ends_at, fee_payer_default, plan';
 
 /** GET /api/communities/:id — detalle para miembros; 404 si no pertenece a la PH. */
 export async function GET(request: Request, { params }: RouteParams) {
@@ -66,6 +68,8 @@ export async function PATCH(request: Request, { params }: RouteParams) {
     due_day: number;
     late_fee_bps: number;
     reserve_rate_bps: number;
+    fee_payer_default: string;
+    plan: string;
   };
 
   try {
@@ -86,6 +90,18 @@ export async function PATCH(request: Request, { params }: RouteParams) {
           : Number(body.data.reserve_rate_bps),
     });
 
+    const feePayerDefault =
+      body.data.fee_payer_default === undefined
+        ? existing.fee_payer_default
+        : String(body.data.fee_payer_default);
+    if (feePayerDefault !== 'community' && feePayerDefault !== 'resident') {
+      throw new DomainValidationError('fee_payer_default', 'fee_payer_default debe ser community o resident');
+    }
+    const plan = body.data.plan === undefined ? existing.plan : String(body.data.plan);
+    if (!isSaasPlan(plan)) {
+      throw new DomainValidationError('plan', 'plan inválido (free, pro o volume)');
+    }
+
     const { data: updated, error } = await supabase
       .from('communities')
       .update({
@@ -97,6 +113,8 @@ export async function PATCH(request: Request, { params }: RouteParams) {
         due_day: config.dueDay,
         late_fee_bps: config.lateFeeBps,
         reserve_rate_bps: config.reserveRateBps,
+        fee_payer_default: feePayerDefault,
+        plan,
       })
       .eq('id', id)
       .select(SELECT_FIELDS)

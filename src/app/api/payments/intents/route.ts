@@ -6,7 +6,7 @@ import { type Currency } from '@/lib/money';
 import { outstandingCents, type OpenCharge } from '@/modules/payments/allocation';
 import {
   feeForProvider,
-  validateFeePayer,
+  resolveFeePayer,
   validateOnlineMethod,
 } from '@/modules/payments/fees';
 import { resolveProvider } from '@/modules/payments/providers/registry';
@@ -77,7 +77,7 @@ export async function POST(request: Request) {
     const unitId = String(body.data.unit_id ?? '').trim();
     if (!unitId) throw new DomainValidationError('unit_id', 'La unidad es obligatoria');
     const method = validateOnlineMethod(String(body.data.method ?? ''));
-    const feePayer = validateFeePayer(body.data.fee_payer);
+    const requestedFeePayer = body.data.fee_payer;
 
     // RLS: solo devuelve la unidad si el usuario puede verla.
     const { data: unitData, error: unitError } = await supabase
@@ -91,12 +91,21 @@ export async function POST(request: Request) {
 
     const { data: communityData } = await supabase
       .from('communities')
-      .select('name, currency')
+      .select('name, currency, fee_payer_default')
       .eq('id', unit.community_id)
       .maybeSingle();
     if (!communityData) return apiError(404, 'NOT_FOUND', 'Comunidad no encontrada');
-    const community = communityData as unknown as { name: string; currency: string };
+    const community = communityData as unknown as {
+      name: string;
+      currency: string;
+      fee_payer_default?: string | null;
+    };
     const currency: Currency = community.currency === 'PAB' ? 'PAB' : 'USD';
+    // FR-062: sin preferencia explícita en el intento aplica la política de la PH.
+    const feePayer = resolveFeePayer(
+      requestedFeePayer,
+      community.fee_payer_default === 'resident' ? 'resident' : 'community',
+    );
 
     const idempotencyKey = (
       request.headers.get('idempotency-key') ??

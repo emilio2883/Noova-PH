@@ -4,6 +4,7 @@ import { Card, CardDescription, CardTitle } from '@/components/ui/card';
 import { formatCents, type Currency } from '@/lib/money';
 import { isSupabaseConfigured } from '@/lib/supabase/env';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { PrivacyActions } from './privacy-actions';
 
 export const dynamic = 'force-dynamic';
 
@@ -198,6 +199,15 @@ export default async function ResidentHomePage({
             Comunicados y eventos →
           </Link>
         </div>
+      </Card>
+
+      <Card className="mt-4">
+        <CardTitle>Mis datos personales (Ley 81)</CardTitle>
+        <CardDescription>
+          Descarga una copia de tus datos personales o solicita su supresión. La administración
+          revisa la solicitud y queda registrada en la auditoría.
+        </CardDescription>
+        <PrivacyActions />
       </Card>
     </main>
   );

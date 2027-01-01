@@ -103,6 +103,8 @@ export interface AiAvailability {
   degraded: boolean;
   reason: string | null;
   evaluation: CreditEvaluation;
+  /** FR-049: fuera del horario de atención configurado por la PH. */
+  offHours?: boolean;
 }
 
 /** Decide si el asistente puede responder (pausa manual o créditos agotados). */

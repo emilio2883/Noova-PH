@@ -64,6 +64,19 @@ export default async function StatementPage({
     .eq('unit_id', unitId)
     .order('created_at', { ascending: false })
     .limit(20);
+  const { data: vehiclesData } = await supabase
+    .from('vehicles')
+    .select('id, plate, kind, parking_spot, color')
+    .eq('community_id', community)
+    .eq('unit_id', unitId)
+    .order('created_at', { ascending: true });
+  const vehicles = (vehiclesData ?? []) as unknown as Array<{
+    id: string;
+    plate: string;
+    kind: string;
+    parking_spot: string | null;
+    color: string | null;
+  }>;
   const invoices = (invoicesData ?? []) as unknown as Array<{
     id: string;
     invoice_number: string;
@@ -255,6 +268,24 @@ export default async function StatementPage({
               </div>
             ))}
           </div>
+        </section>
+      ) : null}
+
+      {vehicles.length > 0 ? (
+        <section className="mt-6" data-testid="statement-vehicles">
+          <h2 className="font-serif text-xl tracking-tight">Vehículos de la unidad</h2>
+          <ul className="mt-2 space-y-1 text-sm">
+            {vehicles.map((vehicle) => (
+              <li key={vehicle.id} className="rounded-lg border border-line bg-surface/50 px-3 py-2" data-testid="statement-vehicle-row">
+                <span className="font-mono text-xs text-primary">{vehicle.plate}</span>
+                <span className="ml-2 text-xs text-muted">
+                  {vehicle.kind}
+                  {vehicle.color ? ` · ${vehicle.color}` : ''}
+                  {vehicle.parking_spot ? ` · estacionamiento ${vehicle.parking_spot}` : ''}
+                </span>
+              </li>
+            ))}
+          </ul>
         </section>
       ) : null}
     </main>

@@ -48,6 +48,12 @@ export function validateFeePayer(value: unknown): FeePayer {
   return value as FeePayer;
 }
 
+/** FR-062: sin preferencia explícita en el intento aplica la política de la PH. */
+export function resolveFeePayer(requested: unknown, communityDefault: FeePayer): FeePayer {
+  if (requested === undefined || requested === null || requested === '') return communityDefault;
+  return validateFeePayer(requested);
+}
+
 export function feeBpsFor(provider: ProviderId, method: OnlineMethod): number {
   const bps = PROVIDER_FEE_BPS[provider]?.[method];
   if (bps === undefined) {

@@ -11,6 +11,7 @@ import {
   type FinancePeriod,
   type FinanceUnit,
 } from './finance-manager';
+import { FeePolicyCard } from './fee-policy-card';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,6 +24,7 @@ type CommunityRow = {
   due_day: number;
   late_fee_bps: number;
   reserve_rate_bps: number;
+  fee_payer_default: string;
 };
 
 type PeriodDbRow = { id: string; period: string; status: string; due_date: string; issued_at: string | null };
@@ -85,7 +87,7 @@ export default async function FinancePage({
 
   const { data: communityData } = await supabase
     .from('communities')
-    .select('id, name, currency, due_day, late_fee_bps, reserve_rate_bps')
+    .select('id, name, currency, due_day, late_fee_bps, reserve_rate_bps, fee_payer_default')
     .eq('id', community)
     .maybeSingle();
   if (!communityData) notFound();
@@ -194,6 +196,7 @@ export default async function FinancePage({
     : null;
 
   return (
+    <>
     <FinanceManager
       communityId={community}
       communityName={communityRow.name}
@@ -210,5 +213,11 @@ export default async function FinancePage({
       units={units}
       budget={budget}
     />
+    <FeePolicyCard
+      communityId={community}
+      value={communityRow.fee_payer_default === 'resident' ? 'resident' : 'community'}
+      canEdit={isAdminRole(role)}
+    />
+    </>
   );
 }

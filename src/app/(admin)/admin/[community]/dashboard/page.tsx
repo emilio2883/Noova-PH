@@ -97,6 +97,22 @@ export default async function DashboardPage({
     month = today.slice(0, 7);
   }
 
+  const { data: subscriptionData } = await supabase.rpc('community_subscription', {
+    p_community_id: community,
+  });
+  const subscription =
+    (subscriptionData as unknown as {
+      plan: string;
+      effective_plan: string;
+      in_trial: boolean;
+      trial_days_left: number | null;
+      active_units: number;
+      unit_limit: number | null;
+      monthly_fee_cents: number | string;
+      over_limit: boolean;
+      below_minimum_units: boolean;
+    } | null) ?? null;
+
   const rpcResult = await supabase.rpc('community_kpis', {
     p_community_id: community,
     p_month: month,
@@ -285,6 +301,42 @@ export default async function DashboardPage({
           </li>
         ))}
       </ul>
+
+      {subscription ? (
+        <section
+          className="mt-4 rounded-lg border border-line bg-surface/40 px-4 py-3 text-sm"
+          data-testid="subscription-card"
+        >
+          <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-primary">Suscripción SaaS</p>
+          <p className="mt-1 text-foreground">
+            Plan <span className="font-semibold" data-testid="subscription-plan">{subscription.plan}</span>
+            {subscription.in_trial ? (
+              <>
+                {' '}· prueba gratuita ({subscription.trial_days_left ?? 0} días restantes, funciones Pro)
+              </>
+            ) : null}
+            {' '}· unidades activas:{' '}
+            <span className="font-semibold tabular-nums" data-testid="subscription-units">
+              {subscription.active_units}
+            </span>
+            {subscription.unit_limit !== null ? <> / límite {subscription.unit_limit}</> : null}
+            {' '}· tarifa mensual:{' '}
+            <span className="font-semibold tabular-nums" data-testid="subscription-fee">
+              {formatCents(Number(subscription.monthly_fee_cents), 'USD')}
+            </span>
+          </p>
+          {subscription.over_limit ? (
+            <p className="mt-1 text-xs font-semibold text-coral" data-testid="subscription-over-limit">
+              La PH supera el límite del plan Free; actualiza el plan para agregar o reactivar unidades.
+            </p>
+          ) : null}
+          {subscription.below_minimum_units ? (
+            <p className="mt-1 text-xs text-warn">
+              El plan Volumen requiere al menos 100 unidades activas.
+            </p>
+          ) : null}
+        </section>
+      ) : null}
 
       {requestedKpi ? (
         <section

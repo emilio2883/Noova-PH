@@ -4,6 +4,14 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [No publicado]
 
+### Añadido — P2-A · Cierre de brechas: cumplimiento y configuración (Ley 81, planes SaaS, horario de agentes, vehículos, política de comisión)
+
+- **Migración `0011_p2_compliance.sql`**: `data_subject_requests` (Ley 81) con RLS; RPCs `export_my_data`, `request_data_erasure`, `resolve_data_request`; columnas `communities.fee_payer_default` y `communities.plan` (`free/pro/volume`) + `trial_ends_at` por defecto a 30 días; RPC `community_subscription`; trigger `units_enforce_plan_limit` (límite de 15 unidades activas en Free tras la prueba); horario de agentes en `community_ai_settings` (`agent_hours_enabled/start/end`); tabla `vehicles` (placa única por PH, FK a unidad, RLS por unidad/staff).
+- **Dominio**: `src/modules/saas/plans.ts` (catálogo Free/Pro/Volumen, `computeSubscription` con paridad RPC), `src/modules/agents/schedule.ts` (hora local por zona, ventana de atención, `AI_OFF_HOURS_REPLY`), `src/modules/communities/vehicles.ts` (normalización de placas y validación), `resolveFeePayer` en `fees.ts` (FR-062).
+- **API**: `GET /api/me/data-export`, `POST /api/me/data-erasure`, `POST /api/data-requests/:id/resolve` (borra usuario de auth + anonimiza, solo admin/staff), `GET /api/communities/:id/subscription`, `GET/POST /api/communities/:id/vehicles`, `DELETE /api/vehicles/:id`, `PATCH /api/agent-settings`; `PATCH /api/communities/:id` acepta `fee_payer_default` y `plan`; el intento de pago aplica la política de comisión de la PH cuando no se especifica.
+- **UI**: tarjeta «Suscripción SaaS» en el dashboard (plan, prueba, unidades/límite, tarifa); tarjeta de política de comisión del PSP en Finanzas; formulario de horario del asistente en Copiloto IA; página y menú «Vehículos»; tarjeta «Mis datos personales (Ley 81)» en Mi espacio (descarga JSON + solicitud de supresión) y vehículos de la unidad en el estado de cuenta.
+- **Tests**: `tests/unit/p2-compliance.test.ts`, `tests/integration/p2-compliance.test.ts` (paridad RPC↔TS, límite de plan, horario sin consumo de IA, RLS de vehículos, export/supresión con anonimización), `tests/e2e/p2-a.spec.ts`; 210 unitarios en total.
+
 ### Añadido — Fase 1 · Pulido, seguridad y documentación (T064–T067)
 
 - **Accesibilidad (T064 / SC-010)**: test e2e con `@axe-core/playwright` (`tests/e2e/a11y.spec.ts`) que exige 0 violaciones WCAG 2.2 AA (tags `wcag2a/2aa/21a/21aa/22aa`) en login, registro, onboarding, panel admin, aceptación de invitación, mi espacio, estado de cuenta, pago, checkout, PQRS residente y PQRS admin; token `--color-primary-foreground` (contraste de botones primarios), landmark `<main>` en auth, skip link «Saltar al contenido» en el panel, `tabIndex` en 15 contenedores con scroll horizontal, `viewport.themeColor`.
