@@ -102,7 +102,7 @@ export function RegisterForm() {
       </form>
       <p className="mt-5 text-xs text-muted">
         ¿Ya tienes cuenta?{' '}
-        <Link href="/login" className="text-primary hover:underline">
+        <Link href="/login" className="text-primary underline underline-offset-2">
           Inicia sesión
         </Link>
       </p>

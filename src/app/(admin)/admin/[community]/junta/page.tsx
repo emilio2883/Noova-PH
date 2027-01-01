@@ -176,7 +176,7 @@ export default async function BoardPage({
         {auditRows.length === 0 ? (
           <p className="mt-2 text-sm text-muted">Sin acciones registradas todavía.</p>
         ) : (
-          <div className="mt-3 overflow-x-auto rounded-lg border border-line">
+          <div className="mt-3 overflow-x-auto rounded-lg border border-line" tabIndex={0}>
             <table className="w-full text-left text-sm" data-testid="board-audit-table">
               <thead className="bg-surface/70 text-xs uppercase tracking-wide text-muted">
                 <tr>

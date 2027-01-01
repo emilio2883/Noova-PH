@@ -649,7 +649,7 @@ export function FinanceManager({
         {periods.length === 0 ? (
           <p className="mt-2 text-sm text-muted">Aún no hay períodos emitidos.</p>
         ) : (
-          <div className="mt-3 overflow-x-auto rounded-lg border border-line">
+          <div className="mt-3 overflow-x-auto rounded-lg border border-line" tabIndex={0}>
             <table className="w-full text-left text-sm" data-testid="periods-table">
               <thead className="bg-surface/70 text-xs uppercase tracking-wide text-muted">
                 <tr>
@@ -685,7 +685,7 @@ export function FinanceManager({
         {latestCharges.length === 0 ? (
           <p className="mt-2 text-sm text-muted">Sin cargos en el período más reciente.</p>
         ) : (
-          <div className="mt-3 overflow-x-auto rounded-lg border border-line">
+          <div className="mt-3 overflow-x-auto rounded-lg border border-line" tabIndex={0}>
             <table className="w-full text-left text-sm" data-testid="charges-table">
               <thead className="bg-surface/70 text-xs uppercase tracking-wide text-muted">
                 <tr>

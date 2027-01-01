@@ -39,6 +39,13 @@ const required = [
   'CONTRIBUTING.md',
   'docs/WORKFLOW.md',
   'docs/product-vision.md',
+  'docs/adr/0002-seguridad-de-borde.md',
+  'docs/runbooks/onboarding-piloto.md',
+  'docs/legal/checklist-legal-d8.md',
+  'docs/demo/guion-demo.md',
+  'docs/piloto/registro-metricas.md',
+  'docs/security/p0-checklist.md',
+  'specs/001-noova-ph-foundation/convergence.md',
 ];
 required.forEach(mustExist);
 
@@ -68,6 +75,9 @@ for (const placeholder of ['[FEATURE NAME]', '[Brief Title]', '[Describe this us
 mustContain('specs/001-noova-ph-foundation/plan.md', ['## Constitution Check', '## Project Structure', '## Fases de implementación']);
 mustContain('specs/001-noova-ph-foundation/tasks.md', ['## Phase 1', 'T001', 'T068']);
 mustContain('specs/001-noova-ph-foundation/data-model.md', ['ledger_entries', 'community_id', 'RLS']);
+mustContain('specs/001-noova-ph-foundation/convergence.md', ['FR-001', 'SC-012', 'Brechas abiertas']);
+mustContain('docs/security/p0-checklist.md', ['Aislamiento multi-tenant', 'rate-limit', 'audit_log']);
+mustContain('docs/runbooks/onboarding-piloto.md', ['CRON_SECRET', 'MFA', 'Verificación de salida']);
 
 // La carpeta de la feature debe coincidir con la rama declarada en la spec.
 const branchMatch = spec.match(/\*\*Feature Branch\*\*: `([^`]+)`/);

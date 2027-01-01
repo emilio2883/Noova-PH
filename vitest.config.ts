@@ -16,7 +16,8 @@ export default defineConfig({
       reportsDirectory: './coverage',
       include: [
         'src/lib/money.ts',
-        'src/lib/idempotency.ts',
+        'src/lib/{money,idempotency}.ts',
+        'src/lib/security/**/*.ts',
         'src/modules/ledger/**/*.ts',
         'src/modules/audit/**/*.ts',
         'src/modules/communities/**/*.ts',

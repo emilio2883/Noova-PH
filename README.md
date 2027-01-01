@@ -2,7 +2,7 @@
 
 **El sistema operativo para comunidades residenciales.** Plataforma SaaS multi-tenant para administrar propiedad horizontal (PH) en Panamá y Latinoamérica: administración, hub de pagos, facturación, comunidad, seguridad, marketplace y agentes de IA que ejecutan trabajo real. Forma parte de **Noova Group**.
 
-> **Estado**: **Fase 1 — Fundaciones (T001–T017), US1 · Comunidad (T018–T024), US2 · Facturación (T025–T031), US3 · Pagos (T032–T040), US4 · Panel (T041–T045), US5/US6 · Agentes (T046–T057) y P2 · US7–US10 (T058–T063) implementadas.** App Next.js 16 + TypeScript estricto, Supabase con migraciones `0001`–`0010` (tenancy, RLS, libro mayor, auditoría, comunidad, facturación/mora/presupuesto, pagos/webhooks/recibos/conciliación, KPIs, agentes/RAG/pgvector, operación P2), panel con drill-down y export CSV, vista de junta y auditoría, asistente de residentes (PWA + WhatsApp con OTP) y copiloto admin con 13 herramientas, aprobaciones humanas y medición de créditos de IA, PSP tras interfaz `PaymentProvider` (Mock, Yappy, PagueloFácil), recibos PDF, PQRS con SLA y encuesta de satisfacción, reservas de áreas comunes con tarifa/pago/cancelación, comunicados con acuse por torre y eventos con RSVP, facturación electrónica (PAC simulado/HTTP, XML/PDF, notas de crédito), auth con MFA y CI de 5 jobs. Siguiente hito: fase de pulido y piloto (T064–T068: accesibilidad, revisión de seguridad, documentación, convergencia y validación con PH piloto).
+> **Estado**: **Fase 1 — Fundaciones (T001–T017), US1 · Comunidad (T018–T024), US2 · Facturación (T025–T031), US3 · Pagos (T032–T040), US4 · Panel (T041–T045), US5/US6 · Agentes (T046–T057) y P2 · US7–US10 (T058–T063) implementadas.** App Next.js 16 + TypeScript estricto, Supabase con migraciones `0001`–`0010` (tenancy, RLS, libro mayor, auditoría, comunidad, facturación/mora/presupuesto, pagos/webhooks/recibos/conciliación, KPIs, agentes/RAG/pgvector, operación P2), panel con drill-down y export CSV, vista de junta y auditoría, asistente de residentes (PWA + WhatsApp con OTP) y copiloto admin con 13 herramientas, aprobaciones humanas y medición de créditos de IA, PSP tras interfaz `PaymentProvider` (Mock, Yappy, PagueloFácil), recibos PDF, PQRS con SLA y encuesta de satisfacción, reservas de áreas comunes con tarifa/pago/cancelación, comunicados con acuse por torre y eventos con RSVP, facturación electrónica (PAC simulado/HTTP, XML/PDF, notas de crédito), auth con MFA, **pulido T064–T067** (accesibilidad WCAG 2.2 AA con axe-core en CI, CSP/cabeceras/rate-limit de borde, auditoría estática de RLS `npm run check:rls`, runbook de onboarding, checklist legal D8, guion de demo y convergencia FR/SC) y CI de 5 jobs. **Siguiente hito: piloto con la PH design partner (T068)** — plantilla de métricas en `docs/piloto/registro-metricas.md`.
 
 ## Qué resuelve
 
@@ -79,8 +79,9 @@ npm run db:reset       # aplica migraciones 0001–0010 + seed
 npm run db:seed        # o aplica supabase/seed.sql contra DATABASE_URL
 npm run test:integration   # RLS + libro mayor + auditoría (RUN_INTEGRATION=1)
 
-# Docs / spec-kit
+# Docs / spec-kit / seguridad
 node scripts/check-docs.mjs
+npm run check:rls      # auditoría estática de RLS (tablas, políticas, community_id)
 specify check
 ```
 
@@ -93,9 +94,10 @@ specify check
 - [Plan técnico](specs/001-noova-ph-foundation/plan.md)
 - [Modelo de datos](specs/001-noova-ph-foundation/data-model.md)
 - [Contratos HTTP](specs/001-noova-ph-foundation/contracts/http-api.md) y [webhooks/agentes](specs/001-noova-ph-foundation/contracts/webhooks-and-agents.md)
-- [Tasks](specs/001-noova-ph-foundation/tasks.md) · [Quickstart](specs/001-noova-ph-foundation/quickstart.md)
+- [Tasks](specs/001-noova-ph-foundation/tasks.md) · [Quickstart](specs/001-noova-ph-foundation/quickstart.md) · [Convergencia FR/SC](specs/001-noova-ph-foundation/convergence.md)
+- [Runbook de onboarding del piloto](docs/runbooks/onboarding-piloto.md) · [Checklist legal D8](docs/legal/checklist-legal-d8.md) · [Guion de demo](docs/demo/guion-demo.md) · [Registro de métricas del piloto](docs/piloto/registro-metricas.md) · [Checklist P0 de seguridad](docs/security/p0-checklist.md)
 - [Research — benchmark competitivo y contexto Panamá](specs/001-noova-ph-foundation/research.md)
-- [ADR-0001 — Stack, pagos locales y gateway de IA](docs/adr/0001-stack-y-pagos.md)
+- [ADR-0001 — Stack, pagos locales y gateway de IA](docs/adr/0001-stack-y-pagos.md) · [ADR-0002 — Seguridad de borde](docs/adr/0002-seguridad-de-borde.md)
 - [Benchmark, agentes y blueprint visual (HTML)](docs/design/noova-ph-estrategia-v1.html)
 - [Prototipo interactivo: panel admin, PWA y WhatsApp (HTML)](docs/design/noova-ph-prototype-v1.html)
 - [Visión de producto (12 módulos)](docs/product-vision.md)

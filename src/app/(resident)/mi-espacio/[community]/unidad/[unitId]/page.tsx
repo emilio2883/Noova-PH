@@ -174,7 +174,7 @@ export default async function StatementPage({
         </p>
       ) : null}
 
-      <div className="mt-5 overflow-x-auto rounded-lg border border-line">
+      <div className="mt-5 overflow-x-auto rounded-lg border border-line" tabIndex={0}>
         <table className="w-full text-left text-sm" data-testid="statement-table">
           <thead className="bg-surface/70 text-xs uppercase tracking-wide text-muted">
             <tr>

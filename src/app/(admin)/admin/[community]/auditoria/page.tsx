@@ -126,7 +126,7 @@ export default async function AuditPage({
         </Link>
       </form>
 
-      <div className="mt-5 overflow-x-auto rounded-lg border border-line">
+      <div className="mt-5 overflow-x-auto rounded-lg border border-line" tabIndex={0}>
         <table className="w-full text-left text-sm" data-testid="audit-table">
           <thead className="bg-surface/70 text-xs uppercase tracking-wide text-muted">
             <tr>
