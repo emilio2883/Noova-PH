@@ -272,19 +272,19 @@ export default async function DashboardPage({
         </div>
       </form>
 
-      <dl className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {cards.map((card) => (
-          <div key={card.key} className="rounded-lg border border-line bg-surface/60 hover:border-primary/50">
+          <li key={card.key} className="rounded-lg border border-line bg-surface/60 hover:border-primary/50">
             <a href={card.href} className="block px-4 py-4" data-testid={`kpi-card-${card.key}`}>
-              <dt className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
+              <span className="block font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
                 {card.label}
-              </dt>
-              <dd className="mt-2 text-3xl font-bold tabular-nums tracking-tight">{card.value}</dd>
-              <dd className="mt-1 text-xs text-muted">{card.hint}</dd>
+              </span>
+              <span className="mt-2 block text-3xl font-bold tabular-nums tracking-tight">{card.value}</span>
+              <span className="mt-1 block text-xs text-muted">{card.hint}</span>
             </a>
-          </div>
+          </li>
         ))}
-      </dl>
+      </ul>
 
       {requestedKpi ? (
         <section
